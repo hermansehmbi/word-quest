@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="bubblegum" data-font="rounded" data-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=Patrick+Hand&family=Comic+Neue:wght@400;700&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, cheerful, a kids' puzzle book in soft pastels
+   IDEA: the newspaper crossword page, made friendly: grid on the left, numbered Across and Down clues beside it
+   PICTURE: the live 10x10 / 12x12 grid with pastel black squares, active clue bar on top
+   COLOUR and TYPE: five pastel themes and four fonts the kids pick themselves; three text sizes
+   LAYOUT: header with player and points; grid left, two clue columns right; built for a computer screen */
+:root{color-scheme:light}
+html[data-theme=bubblegum]{--soft:#efb8d3;--bg:#fff5f9;--panel:#ffe6f0;--ink:#47233d;--muted:#8b5d7d;--word:#fff0b3;--sel:#ff9ec7;--done:#fbe3ee;--blk:#6b3a5e;--pop:#ff7eb3;--cell:#fff}
+html[data-theme=mint]{--soft:#a8dcc8;--bg:#f3fcf8;--panel:#d9f4e8;--ink:#1f3d33;--muted:#55786b;--word:#fff2b8;--sel:#7fdcb6;--done:#e4f7ee;--blk:#2f5c4e;--pop:#3fbf8f;--cell:#fff}
+html[data-theme=lavender]{--soft:#cbbff4;--bg:#f8f5ff;--panel:#e9e2ff;--ink:#2f2752;--muted:#6a6290;--word:#ffe9b8;--sel:#b7a4ff;--done:#efeaff;--blk:#463b7a;--pop:#8b73f0;--cell:#fff}
+html[data-theme=peach]{--soft:#f6c7a6;--bg:#fff8f2;--panel:#ffe6d3;--ink:#4a2e1f;--muted:#8c6450;--word:#fff3b0;--sel:#ffb98a;--done:#fff0e4;--blk:#7a4a33;--pop:#ff935c;--cell:#fff}
+html[data-theme=sky]{--soft:#b3d3f4;--bg:#f4f9ff;--panel:#dcecff;--ink:#1d3350;--muted:#56708f;--word:#fff1b5;--sel:#8fc4ff;--done:#e8f2ff;--blk:#2e4c75;--pop:#4d9cf0;--cell:#fff}
+html[data-font=rounded]{--fh:'Baloo 2',Nunito,sans-serif;--fb:Nunito,system-ui,sans-serif}
+html[data-font=hand]{--fh:'Patrick Hand','Comic Sans MS',cursive;--fb:'Patrick Hand','Comic Sans MS',cursive}
+html[data-font=comic]{--fh:'Comic Neue','Comic Sans MS',cursive;--fb:'Comic Neue','Comic Sans MS',cursive}
+html[data-font=classic]{--fh:'Libre Franklin',Arial,sans-serif;--fb:'Libre Franklin',Arial,sans-serif}
+html[data-size=s]{--fs:15px}html[data-size=m]{--fs:17px}html[data-size=l]{--fs:20px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 var(--fb);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+h1,h2,h3{font-family:var(--fh);line-height:1.1;margin:0;text-wrap:balance}
+.top{background:var(--panel);padding:14px max(3vw,16px) 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toprow{max-width:1320px;margin:auto;justify-content:space-between;gap:12px 20px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{width:46px;height:46px;flex:none}
+h1{font-size:clamp(30px,3.4vw,40px);font-weight:800}
+.sub{margin:0;color:var(--muted);font-size:.85em}
+.chip{background:var(--bg);border-radius:16px;padding:6px 14px;display:flex;flex-direction:column;line-height:1.15;min-width:90px;border:0;text-align:left}
+.chip small{font-size:13px;color:var(--muted)}
+.chip b{font:800 1.25em var(--fh);white-space:nowrap}
+.chip.me{flex-direction:row;align-items:center;gap:10px}.chip.me>span:last-child{display:flex;flex-direction:column}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--fh);color:#fff;flex:none}
+.rank{max-width:1320px;margin:10px auto 0;gap:6px 12px;font-size:.85em}
+.rank strong{font-family:var(--fh);font-size:1.15em}
+.bar{flex:1 1 180px;max-width:420px;height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pop);border-radius:99px;transition:width .5s}
+.tabs{max-width:1320px;margin:12px auto 0;display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:10px 18px;border-radius:14px 14px 0 0;font-weight:800;min-height:44px;color:var(--muted);flex:none}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1320px;margin:auto;padding:18px max(3vw,16px) 56px}
+.view[hidden]{display:none}
+.view>h2{font-size:1.9em;margin:4px 0 6px}
+.lead{color:var(--muted);margin:0 0 14px}
+.btn{border:2px solid var(--ink);background:var(--cell);border-radius:14px;padding:6px 14px;min-height:44px;font-weight:800;line-height:1.2}
+.btn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.btn.pop{background:var(--pop);border-color:var(--pop);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--panel);padding:5px;border-radius:16px}
+.seg button{border:0;background:transparent;border-radius:12px;padding:6px 12px;min-height:44px;font-weight:800;line-height:1.15}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--cell);box-shadow:0 2px 0 var(--blk)}
+.toolbar{justify-content:space-between;margin-bottom:16px;gap:10px}
+.play{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}}
+.cluebar{background:var(--word);border-radius:18px;padding:10px 10px 10px 16px;display:flex;gap:8px;align-items:center;margin-bottom:12px;border:2px solid var(--blk)}
+.cluebar .txt{flex:1}
+.cluebar small{display:block;font-weight:800;font-size:.75em;color:var(--muted)}
+.cluebar p{margin:0;font-weight:800;font-size:1.15em;line-height:1.3}
+.icon{border:0;background:var(--blk);color:#fff;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.icon svg{width:22px;height:22px}
+.wrap{container-type:inline-size;width:100%}
+.board{display:grid;user-select:none;-webkit-user-select:none}
+.board.news{background:var(--blk);gap:2px;border:3px solid var(--blk);border-radius:6px}
+.board.scat{gap:3px}
+.cell{aspect-ratio:1;position:relative;background:var(--cell);display:grid;place-items:center;cursor:pointer}
+.scat .cell{border:2px solid var(--blk);border-radius:6px}
+.scat .void{aspect-ratio:1}
+.news .blk{background:var(--soft);aspect-ratio:1}
+.cell b{font:800 calc(100cqw / var(--n) * .56)/1 var(--fh);transform:translateY(6%)}
+.cell .n{position:absolute;top:2px;left:3px;font:700 max(10px,calc(100cqw / var(--n) * .22))/1 var(--fb);color:var(--muted)}
+.cell .st{position:absolute;top:1px;right:3px;font-size:max(9px,calc(100cqw / var(--n) * .2));color:var(--pop)}
+.cell.ok{background:var(--done)}
+.cell.word{background:var(--word)}
+.cell.sel{background:var(--sel)}
+.cell.rev b{color:var(--pop)}
+.cell.bad b{color:#d63a3a;text-decoration:underline}
+.cell.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.kb{margin-top:14px;display:grid;gap:6px}
+.kb[hidden]{display:none}
+.kb div{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:50px;height:46px;border:0;border-radius:10px;background:var(--panel);font:800 18px var(--fh);box-shadow:0 2px 0 var(--blk)}
+.kb button.wide{max-width:96px;flex:1.7;font-size:15px}
+.cluecols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.cc{background:var(--panel);border-radius:18px;padding:12px 8px 8px}
+.cc h2{font-size:1.35em;padding:0 8px 6px;border-bottom:2px solid var(--blk);margin:0 4px 6px}
+.cc ol{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;display:grid;gap:2px;align-content:start}
+.cc li button{width:100%;border:0;background:transparent;text-align:left;display:grid;grid-template-columns:2em 1fr;gap:6px;padding:7px 8px;border-radius:12px;min-height:40px;align-items:baseline}
+.cc li button:hover{background:var(--bg)}
+.cc .num{font:800 1em var(--fh)}
+.cc .len{color:var(--muted);font-size:.85em;white-space:nowrap}
+.cc .star{color:var(--pop);font-weight:800}
+.mine{display:inline-block;background:#ffd96b;color:#6b4c00;border-radius:6px;padding:0 5px;font-size:.8em;font-weight:800;margin-right:4px;line-height:1.4}
+.icon.on{background:#ffd96b;color:#6b4c00}
+.icon.ghost{background:var(--panel);color:var(--ink)}
+.cc li.on button{background:var(--word);box-shadow:inset 0 0 0 2px var(--blk)}
+.cc li.cross button{background:var(--bg)}
+.cc li.done .t{text-decoration:line-through;opacity:.5}
+.howpts{margin-top:14px;background:var(--panel);border-radius:18px;padding:12px 16px;font-size:.85em}
+.howpts h3{font-size:1.2em;margin-bottom:4px}
+.howpts ul{margin:0;padding-left:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel);border-radius:18px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{font-size:1.4em}
+.card p{margin:0}
+.card i{color:var(--muted)}
+.tag{font-size:13px;font-weight:800;color:var(--muted)}
+.badge{display:flex;gap:12px;align-items:center}
+.badge svg{width:56px;height:56px;flex:none}
+.badge.off{opacity:.4;filter:grayscale(1)}
+.empty{background:var(--panel);border-radius:18px;padding:20px;color:var(--muted)}
+input,select,textarea{border:2px solid var(--blk);border-radius:12px;padding:8px 10px;background:var(--cell);min-height:44px;font-size:16px}
+textarea{width:100%;min-height:150px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border-radius:18px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bg);font-size:.9em}
+th{font-family:var(--fh)}
+td.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.psec{margin-top:28px;display:grid;gap:10px;max-width:880px}
+.psec h2{font-size:1.5em}
+.ov{position:fixed;inset:0;background:#2a1e3acc;display:grid;place-items:center;z-index:30;padding:16px}
+.ov[hidden]{display:none}
+.modal{background:var(--bg);border-radius:26px;padding:24px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.modal h2{font-size:1.8em;margin-bottom:6px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.who button{border:0;background:var(--panel);border-radius:20px;padding:16px 10px;display:grid;justify-items:center;gap:8px;font-weight:800}
+.who .av{width:64px;height:64px;font-size:28px}
+.who small{font-weight:400;color:var(--muted);font-size:13px}
+.pinbox{margin-top:14px;display:grid;gap:8px;max-width:300px}.pinbox[hidden],input[hidden]{display:none}
+.err{color:#c62f2f;font-size:14px;min-height:1.2em;margin:0}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{border:3px solid transparent;border-radius:16px;padding:8px 10px;display:grid;gap:4px;justify-items:center;min-width:92px;font-weight:800;font-size:14px}
+.swatches button[aria-pressed=true]{border-color:var(--ink)}
+.dots{display:flex;gap:3px}.dots i{width:16px;height:16px;border-radius:50%;display:block}
+.fontbtn span{font-size:26px;line-height:1}
+.optrow{margin:16px 0 6px;font-family:var(--fh);font-size:1.15em}
+.chk{display:flex;gap:10px;align-items:center;margin-top:8px}
+.chk input{width:22px;height:22px;min-height:0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,170%);background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 18px;width:max-content;max-width:min(560px,92vw);box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:40}
+.toast.show{transform:translate(-50%,0)}
+.toast b{font:800 1.3em var(--fh);color:var(--word)}
+.big{font:800 64px/1 var(--fh);color:var(--pop);text-align:center;margin-top:6px}
+.modal dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:14px 0}
+.modal dt{color:var(--muted)}.modal dd{margin:0;font-weight:800;text-align:right}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row toprow">
+    <div class="brand">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="10" fill="var(--blk)"/><rect x="4" y="4" width="11" height="11" rx="2" fill="#fff"/><rect x="17.5" y="4" width="11" height="11" rx="2" fill="var(--sel)"/><rect x="31" y="4" width="11" height="11" rx="2" fill="#fff"/><rect x="17.5" y="17.5" width="11" height="11" rx="2" fill="var(--sel)"/><rect x="4" y="31" width="11" height="11" rx="2" fill="#fff"/><rect x="17.5" y="31" width="11" height="11" rx="2" fill="var(--sel)"/><rect x="31" y="17.5" width="11" height="11" rx="2" fill="#fff"/></svg>
+      <div><h1>Word Quest</h1><p class="sub">Crosswords that grow your vocabulary</p></div>
+    </div>
+    <div class="row">
+      <button class="chip me" id="meBtn" aria-label="Switch player" title="Switch player"><span class="av" id="meAv"></span><span><small>Playing as</small><b id="meName"></b></span></button>
+      <div class="chip"><small>Total points</small><b id="xp">0</b></div>
+      <div class="chip"><small>This puzzle</small><b id="pz">0</b></div>
+      <div class="chip"><small>Combo</small><b id="combo">–</b></div>
+      <div class="chip"><small>Day streak</small><b id="streak">0</b></div>
+    </div>
+  </div>
+  <div class="row rank"><strong id="rankName"></strong><div class="bar"><i id="rankBar"></i></div><span id="rankNext"></span><span id="saveStat" style="margin-left:auto;color:var(--muted)"></span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="play" aria-selected="true">Play</button>
+    <button role="tab" data-v="book" aria-selected="false">My word book</button>
+    <button role="tab" data-v="badges" aria-selected="false">Badges</button>
+    <button role="tab" data-v="parent" aria-selected="false">Parent corner</button>
+  </nav>
+</header>
+
+<main>
+<section class="view" id="v-play">
+  <div class="row toolbar">
+    <div class="row">
+      <div class="seg" id="modes"><button data-m="news" aria-pressed="true">Newspaper<small>black squares</small></button><button data-m="scat" aria-pressed="false">Scattered<small>words cross freely</small></button></div>
+      <div class="seg" id="levels"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="styleBtn">My style</button>
+      <button class="btn pop" id="newBtn">New puzzle</button>
+    </div>
+  </div>
+  <div class="play">
+    <div>
+      <div class="cluebar">
+        <button class="icon" id="prevC" aria-label="Previous clue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="txt"><small id="clueMeta"></small><p id="clueText"></p></div>
+        <button class="icon" id="starC" aria-label="Star this word for My word book" title="Star this word so you can find it later in My word book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path id="starPath" d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>
+        <button class="icon" id="sayC" aria-label="Read clue aloud"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button class="icon" id="nextC" aria-label="Next clue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="wrap"><div class="board" id="board"></div></div>
+      <div class="tools">
+        <button class="btn" id="hintL">Letter hint<small>word points halved</small></button>
+        <button class="btn" id="hintW">Show word<small>0 points, still learned</small></button>
+        <button class="btn" id="checkB">Check<small>marks wrong letters</small></button>
+        <button class="btn" id="clearB">Clear word<small>start it over</small></button>
+      </div>
+      <div class="kb" id="kb" hidden></div>
+    </div>
+    <div>
+      <div class="cluecols">
+        <div class="cc"><h2>Across</h2><ol id="across"></ol></div>
+        <div class="cc"><h2>Down</h2><ol id="down"></ol></div>
+      </div>
+      <div class="howpts">
+        <h3>How points work</h3>
+        <ul>
+          <li>Each word: 5 + 2 per letter, times your level bonus</li>
+          <li><span class="star" style="color:var(--pop)">★</span> Bonus words are worth double</li>
+          <li>Hint-free words in a row build a combo: +5, +10, +15, up to +20</li>
+          <li>Finish: +25, and +20 more with no hints</li>
+          <li>Letter hint halves that word; Show word gives 0 but you still learn it</li>
+          <li><span class="mine">★</span>Tap the star button by the clue to save any word to <b>My stars</b> in your word book</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-book" hidden>
+  <h2>My word book</h2>
+  <p class="lead" id="bookLead"></p>
+  <div class="row" style="margin-bottom:14px"><input id="bookQ" type="search" placeholder="Find a word" aria-label="Find a word"><div class="seg" id="bookF"><button data-f="all" aria-pressed="true">All words</button><button data-f="bonus" aria-pressed="false">★ Bonus words</button><button data-f="mine" aria-pressed="false">My stars</button></div></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="view" id="v-badges" hidden>
+  <h2>Badges</h2>
+  <p class="lead" id="badgeLead"></p>
+  <div class="cards" id="badges"></div>
+</section>
+
+<section class="view" id="v-parent" hidden>
+  <div id="parentLocked"><h2>Parent corner</h2><p class="empty">This area is for grown-ups. Sign in as Dad with the master password to open it.</p></div>
+  <div id="parentBody" hidden>
+    <h2>Parent corner</h2>
+    <p class="lead">Everyone's progress at a glance. Changes save to the 24 Crossword folder in Google Drive straight away.</p>
+    <div class="scroll"><table id="famTable"></table></div>
+    <div class="row" style="margin-top:10px"><input id="newName" placeholder="New child's name" maxlength="20" aria-label="New child's name"><select id="newLv" aria-label="Level"></select><button class="btn" id="addKid">Add child</button></div>
+    <div class="psec">
+      <h2>Your own word list</h2>
+      <p class="lead" style="margin:0">One per line: <b>word - clue - example sentence</b> (sentence optional). Use ___ for a fill-in-the-blank clue. With 6 or more words the <b>Custom</b> level appears for everyone.</p>
+      <textarea id="custom" placeholder="photosynthesis - How plants make food from sunlight - Leaves use photosynthesis to grow.&#10;compass - A tool that shows which way is north - We used a compass on the hike.&#10;fraction - One half is a ___"></textarea>
+      <div class="row"><button class="btn pop" id="saveCustom">Save word list</button><span id="customMsg" class="lead" style="margin:0"></span></div>
+    </div>
+    <div class="psec">
+      <h2>Backup and restore</h2>
+      <p class="lead" style="margin:0">Progress is saved in Google Drive. To bring over progress from the old offline file, open it, use its Backup there, then paste the code here and press Restore. Players are matched by name.</p>
+      <div class="row"><button class="btn" id="dlBackup">Download backup file</button><button class="btn" id="cpBackup">Copy backup code</button><span id="bkMsg" class="lead" style="margin:0"></span></div>
+      <textarea id="restoreBox" placeholder="Paste a backup code here, or choose a backup file below, then press Restore." style="min-height:90px"></textarea>
+      <div class="row"><input type="file" id="restoreFile" accept=".txt,.json" aria-label="Backup file"><button class="btn" id="restoreBtn">Restore</button></div>
+    </div>
+    <div class="psec">
+      <h2>Passwords</h2>
+      <p class="lead" style="margin:0">Set or reset each child's password (at least 3 characters). Passwords are stored scrambled, so write them down somewhere safe.</p>
+      <div id="pwRows" style="display:grid;gap:8px"></div>
+      <div class="row" style="margin-top:8px"><b style="min-width:7em">Master</b><input id="masterPw" type="password" placeholder="New master password" autocomplete="new-password" aria-label="New master password"><input id="masterPw2" type="password" placeholder="Type it again" autocomplete="new-password" aria-label="Repeat master password"><button class="btn" id="setMaster">Change master password</button></div>
+      <p class="lead" id="pwMsg" style="margin:0"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="whoOv">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="whoT">
+    <h2 id="whoT">Who's playing?</h2>
+    <p class="lead" id="whoMsg" style="margin:4px 0 0"></p>
+    <div class="who" id="whoList"></div>
+    <div class="pinbox" id="pinBox" hidden>
+      <label for="pinIn" id="pinLbl">Password</label>
+      <input id="pinIn" type="password" autocomplete="off">
+            <p class="err" id="pinErr"></p>
+      <div class="row"><button class="btn pop" id="pinGo">Sign in</button><button class="btn" id="pinCancel">Cancel</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="styleOv" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="styT">
+    <h2 id="styT">My style</h2>
+    <div class="optrow">Colours</div><div class="swatches" id="swTheme"></div>
+    <div class="optrow">Font</div><div class="swatches" id="swFont"></div>
+    <div class="optrow">Text size</div><div class="swatches" id="swSize"></div>
+    <label class="chk"><input type="checkbox" id="optKb"> Show on-screen keyboard</label>
+    <label class="chk"><input type="checkbox" id="optSnd"> Read each solved word and sentence aloud</label>
+    <div class="row" style="margin-top:18px"><button class="btn pop" id="styleDone">Done</button></div>
+  </div>
+</div>
+
+<div class="ov" id="doneOv" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT" style="max-width:440px;text-align:center">
+    <h2 id="mT">Puzzle complete!</h2>
+    <div class="big" id="mScore">0</div><div>points this puzzle</div>
+    <dl id="mList" style="text-align:left"></dl>
+    <div id="mBadges" style="text-align:left"></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="mBook">See my words</button><button class="btn pop" id="mNew">Next puzzle</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+
+<script src="config.js"></script>
+<script type="text/plain" id="words">
+#S
+CAT|A pet that purrs and says meow
+DOG|A pet that barks and wags its tail
+PIG|A pink farm animal that says oink
+COW|A farm animal that gives us milk
+HEN|A mother chicken
+EGG|A chick hatches out of an ___
+ANT|A tiny insect that lives in a hill
+BEE|An insect that makes honey
+OWL|A bird that hoots at night
+FOX|A wild animal with a bushy red tail
+BAT|An animal that flies at night and hangs upside down
+RAT|An animal like a big mouse
+ELK|A large deer with big antlers
+YAK|A hairy ox that lives in the mountains
+SEAL|An ocean animal with flippers that barks
+FROG|A green jumper that says ribbit
+TOAD|A bumpy cousin of the frog
+DUCK|A bird that swims and quacks
+SWAN|A big white bird with a long neck
+CRAB|A sea animal that walks sideways
+FISH|It swims and breathes with gills
+BEAR|A big furry animal that sleeps all winter
+DEER|A gentle forest animal that eats leaves
+LION|The big cat called king of the jungle
+WOLF|A wild animal that howls at the moon
+MOLE|A small animal that digs tunnels
+LAMB|A baby sheep
+CALF|A baby cow
+FOAL|A baby horse
+CUB|A baby bear or lion
+KID|A baby goat, or a child
+PUP|A baby dog or seal
+HATCH|When a chick breaks out of its egg, it will ___
+NEST|A home a bird builds
+WING|Birds flap these to fly
+TAIL|A happy dog wags its ___
+FUR|Soft hair that covers a cat
+PAW|A dog's foot
+BEAK|A bird's hard mouth
+HORN|A pointy bump on a goat's head
+SHELL|A snail's hard house
+WEB|A spider spins a ___
+GROW|Plants and animals get bigger as they ___
+SEED|A plant grows from a ___
+ROOT|The part of a plant under the soil
+LEAF|A flat green part of a plant
+STEM|The part of a flower that holds it up
+TREE|A tall plant with a trunk
+ROSE|A red flower with thorns
+BUD|A flower before it opens
+SOIL|Dirt that plants grow in
+RAIN|Water that falls from clouds
+SNOW|Cold white flakes that fall in winter
+ICE|Frozen water
+MELT|Ice cream will ___ in the sun
+WET|Covered in water
+DRY|Not wet
+STEAM|Hot misty gas from boiling water
+POUR|To tip water out of a jug
+FLOW|Water in a river does this
+SINK|To go down under water
+FLOAT|To stay on top of the water
+SOLID|Not a liquid: a rock is a ___
+MILK|A white drink, often from cows
+JUICE|A drink squeezed from fruit
+SOUP|A hot liquid meal you eat with a spoon
+WIND|Moving air
+AIR|We breathe it
+CLOUD|A fluffy white puff in the sky
+SUN|The star that lights up our day
+MOON|It glows in the night sky
+STAR|A twinkling light in the night sky
+SKY|It is blue on a sunny day
+HOT|Very, very warm
+COLD|Not warm
+WARM|A little bit hot
+FALL|The season when leaves drop
+DAY|Opposite of night
+NIGHT|When it is dark and we sleep
+DAWN|Very early morning when the sun comes up
+NOON|Twelve o'clock in the daytime
+WEEK|Seven days
+YEAR|Twelve months
+PUSH|Opposite of pull
+PULL|Opposite of push
+ROLL|What a ball does down a hill
+SPIN|A top will ___ round and round
+SLIDE|You go down it at the playground
+SWING|You sit on it and go back and forth at the park
+RAMP|A sloping path for wheels
+WHEEL|A round thing that turns on a car or bike
+FAST|Very quick
+SLOW|Not fast
+HIGH|Far up
+LOW|Not high
+BIG|Large
+TINY|Very, very small
+TALL|A giraffe is very ___
+SHORT|Not tall
+LONG|A snake is very ___
+HAPPY|Feeling glad
+SAD|Feeling unhappy
+MAD|Feeling angry
+GLAD|Happy
+KIND|Nice and caring to others
+CALM|Quiet and relaxed
+BRAVE|Not afraid
+SHY|A little scared to talk to new people
+SILLY|Funny and goofy
+FUN|Something you enjoy
+PLAY|What you do at recess
+READ|What you do with a book
+SING|What you do with a song
+DRAW|Make a picture with a pencil
+PAINT|Colour a picture with a brush
+CLAP|Hit your hands together
+HUG|Wrap your arms around someone
+SMILE|A happy face
+JUMP|Spring up into the air
+HOP|Jump on one foot
+RUN|Move faster than walking
+WALK|Move on your feet, not running
+SWIM|Move through water
+KICK|What you do to a soccer ball
+GOAL|In soccer, you score a ___
+TEAM|A group that plays together
+WIN|Opposite of lose
+BALL|A round toy you throw or kick
+NET|In soccer, the ball goes into the ___
+POOL|A place to swim
+MOM|Mother
+DAD|Father
+AUNT|Your mom or dad's sister
+UNCLE|Your mom or dad's brother
+BABY|A very young child
+TWIN|One of two babies born together
+HOME|Where your family lives
+ROOF|The top of a house
+DOOR|You open it to go into a room
+BED|You sleep in it
+CAKE|A sweet treat for birthdays
+TOY|Something you play with
+GAME|Something you play with rules
+GIFT|A present
+PARTY|A fun get-together to celebrate
+CLASS|A group of students
+DESK|A table you work at in school
+BOOK|You read it
+PEN|You write with its ink
+MAP|A drawing that shows where places are
+TOWN|A small city
+CITY|A big town with many people
+FARM|A place with crops and animals
+SHOP|A store
+BUS|A big vehicle that takes kids to school
+CAR|You ride in it on the road
+BOAT|It floats on water
+SHIP|A very big boat
+TRAIN|It runs on tracks
+PLANE|It flies people across the sky
+RED|The colour of a stop sign
+BLUE|The colour of the sky
+PINK|A light red colour
+GOLD|A shiny yellow metal
+ONE|The number after zero
+TWO|One plus one
+TEN|The number of fingers on two hands
+SIX|Five plus one
+NINE|Eight plus one
+ZERO|Nothing at all; none
+ADD|To put numbers together, like 2 + 3
+SUM|The answer when you add
+LESS|Opposite of more
+MORE|Opposite of less
+HALF|One of two equal parts
+EVEN|2, 4 and 6 are ___ numbers
+ODD|1, 3 and 5 are ___ numbers
+CUBE|A 3-D shape like a dice
+CONE|An ice cream ___
+LINE|A straight mark
+DOT|A tiny round mark
+EYE|You see with it
+EAR|You listen with it
+NOSE|You smell with it
+ARM|The part of your body between your shoulder and hand
+LEG|You stand on two of these
+TOE|You have five on each foot
+HAND|It has a palm and five fingers
+KNEE|The joint in the middle of your leg
+TEETH|You brush them every morning
+APPLE|A red or green fruit
+PEAR|A fruit shaped like a light bulb
+PLUM|A small purple fruit
+LIME|A small green sour fruit
+CORN|Yellow kernels on a cob
+PEA|A small round green vegetable
+BEAN|A seed you can eat, like a jelly ___
+RICE|Tiny white grains you eat
+BREAD|Toast is made from it
+HONEY|A sweet, sticky food made by bees
+JAM|Sweet fruit spread for toast
+TEA|A hot drink made from leaves
+OAT|A grain horses like to eat
+YES|Opposite of no
+OPEN|Opposite of closed
+SHUT|Closed
+TOP|Opposite of bottom
+END|The very last part
+NEW|Not old
+OLD|Not new
+AND|Bread ___ butter
+ATE|I ___ my lunch
+SAT|I ___ on the chair
+RAN|I ___ to catch the bus
+SAW|I ___ a bird in the tree
+ICY|Slippery and frozen
+SEA|The ocean
+LAKE|Water with land all around it
+POND|A small lake where frogs live
+HILL|A small mountain
+ROCK|A hard stone
+SAND|You find it at the beach
+MUD|Wet dirt
+DIRT|Soil
+OAK|A tree that grows acorns
+PINE|A tree with needles and cones
+MAPLE|Canada's tree; its leaf is on our flag
+NUT|A squirrel hides this
+LOG|A piece of a fallen tree
+CAMP|Sleep in a tent outdoors
+TENT|A cloth house for camping
+LAMP|It gives light in your room
+BELL|It rings
+DRUM|You bang it to make music
+SONG|Music with words
+LOUD|Very noisy
+QUIET|Not loud
+DARK|With no light
+NEAR|Close by
+FAR|Not near
+EAST|The sun rises in the ___
+WEST|The sun sets in the ___
+NORTH|The direction a compass needle points
+SOUTH|Opposite of north
+*HABITAT|The natural home of an animal|A pond is a frog's habitat.
+*TADPOLE|A baby frog with a tail|The tadpole grew back legs.
+*BUTTERFLY|A colourful insect that grows from a caterpillar|The butterfly landed on a flower.
+*CHRYSALIS|The case a caterpillar makes before it changes|The chrysalis hung from a twig.
+*FREEZE|To turn from water into ice|The pond will freeze in January.
+*LIQUID|Something that flows, like water or juice|Milk is a liquid.
+*PUDDLE|A small pool of rainwater|She jumped in the puddle.
+*SEASON|Winter, spring, summer or fall|Fall is my favourite season.
+*AUTUMN|Another name for fall|Leaves turn orange in autumn.
+*THUNDER|The loud boom in a storm|The thunder made the dog hide.
+*RAINBOW|An arch of colours in the sky after rain|We saw a rainbow over the lake.
+*SHADOW|A dark shape made when something blocks light|My shadow is long in the evening.
+*GENTLE|Soft and careful|Be gentle with the baby kitten.
+*CURIOUS|Wanting to learn about things|The curious girl asked lots of questions.
+*FRIEND|Someone you like and trust|My friend shares her snacks.
+*BRIGHT|Full of light|The sun is very bright today.
+*ENORMOUS|Very, very big|An enormous whale swam by.
+*SPARKLE|To shine with tiny flashes of light|The snow sparkles in the sun.
+*JOURNEY|A long trip|The geese made a long journey south.
+*MIGRATE|To move to a warmer place when seasons change|Geese migrate in the fall.
+*HIBERNATE|To sleep through the winter|Bears hibernate in dens.
+*NEIGHBOUR|Someone who lives next door|Our neighbour waved hello.
+*FESTIVAL|A big celebration|We danced at the festival.
+*TRADITION|Something a family does year after year|Making pancakes on Sunday is our tradition.
+*COMMUNITY|People who live and work in the same place|Our community has a big library.
+*PATTERN|Something that repeats, like red, blue, red, blue|Can you finish the pattern?
+*TRIANGLE|A shape with three sides|A slice of pizza looks like a triangle.
+*CIRCLE|A round shape with no corners|Draw a circle for the sun.
+*SQUARE|A shape with four equal sides|The window is a square.
+*HEXAGON|A shape with six sides|A honeycomb is full of hexagons.
+*MEASURE|To find out how long or heavy something is|Use a ruler to measure the pencil.
+*PULLEY|A wheel and rope that help lift things|The flag goes up with a pulley.
+*MAGNET|It pulls iron and steel toward it|The magnet picked up the paper clips.
+*OXYGEN|The gas in air that we need to breathe|Trees give us oxygen.
+*PLANET|A big world that goes around the sun|Earth is our planet.
+*ROCKET|It blasts off into space|The rocket zoomed to the moon.
+*GRATEFUL|Thankful|I am grateful for my family.
+*HELPFUL|Ready to help|My helpful brother set the table.
+*PATIENT|Able to wait calmly|Be patient while the cake bakes.
+#E
+PREY|An animal hunted by another animal
+HUNT|To chase and catch food
+DEN|A wild animal's home, like a fox's
+LAIR|A hidden home of a wild beast
+HIVE|Where bees live
+MOOSE|A huge deer with wide flat antlers
+OTTER|A playful river animal that floats on its back
+LYNX|A wild cat with tufted ears
+HAWK|A bird of prey with sharp eyes
+CROW|A big black bird that caws
+LOON|A Canadian water bird with a spooky call
+ORCA|A black and white killer whale
+SWAMP|Wet, muddy land with plants
+MARSH|A wet, grassy area
+BOG|Soft, wet, spongy ground
+DUNE|A hill of sand
+CAVE|A hollow space inside a hill
+PEAK|The very top of a mountain
+CLIFF|A steep rock wall
+COAST|Land beside the sea
+ISLE|A small island
+BAY|Part of a sea that curves into the land
+RIDGE|A long, narrow hilltop
+LAVA|Hot melted rock from a volcano
+ORE|Rock with metal inside it
+GEM|A precious stone
+SLATE|A grey rock that splits into flat sheets
+CLAY|Soft earth used to make pots
+LOAM|Rich soil, great for gardens
+SILT|Fine soil left behind by a river
+CHALK|Soft white rock you can draw with
+CRUST|The outer layer of Earth, or of bread
+CORE|The very centre of Earth or an apple
+QUAKE|A shaking of the ground
+LEVER|A bar that helps lift heavy things
+GEAR|A wheel with teeth
+AXLE|The rod a wheel turns on
+WEDGE|A shape like a doorstop that splits things
+SCREW|A nail with a twisty thread
+LOAD|The weight being lifted or carried
+FORCE|A push or a pull
+SPEED|How fast something moves
+MASS|The amount of stuff in an object
+BEAM|A long strong bar in a building, or a ray of light
+RAY|A narrow line of light
+GLOW|To shine softly
+ECHO|A sound that bounces back to you
+PITCH|How high or low a sound is
+TONE|A musical sound
+HUM|Sing with your lips closed
+NOISE|A loud or unpleasant sound
+PRISM|A glass shape that splits light into colours
+LENS|Curved glass in eyeglasses or a camera
+CLEAR|You can see right through it
+DIM|Not very bright
+TRIBE|A group of families sharing a culture
+CLAN|A large family group
+CHIEF|The leader of a group
+TRADE|To swap one thing for another
+CANOE|A narrow boat you paddle
+CROP|Plants grown by farmers
+WHEAT|A grain used to make flour
+FLOUR|Powder used for making bread
+PLOW|A farm tool that turns over soil
+TOOL|Something that helps you do a job
+FORT|A strong building to keep people safe
+WALL|A barrier made of stone or brick
+TOMB|A grave for an important person
+KING|A royal man who wears a crown
+QUEEN|A woman who rules a kingdom
+CROWN|A ruler wears it on their head
+LAW|A rule everyone in a country must follow
+VOTE|To choose in an election
+RULE|Something you must follow
+MAYOR|The leader of a city
+YUKON|A territory in Canada's far northwest
+INUIT|Indigenous people of Canada's Arctic
+AREA|Length times width of a rectangle
+ANGLE|The space between two lines that meet
+RIGHT|A ___ angle is like the corner of a page
+OVAL|An egg shape
+GRAPH|A chart that shows numbers
+DATA|Facts and numbers you collect
+TALLY|Marks you count in groups of five
+TOTAL|The whole amount
+DIGIT|A single number from 0 to 9
+METRE|A length equal to 100 cm
+GRAM|A small unit of mass
+LITRE|A unit for measuring liquids
+HOUR|Sixty minutes
+CLOCK|It tells the time
+COIN|Money made of metal
+DIME|A ten-cent coin
+CENT|One penny
+PROUD|Feeling good about what you did
+EAGER|Excited and ready
+ANGRY|Very mad
+UPSET|Unhappy and worried
+BORED|Tired of having nothing to do
+JOLLY|Cheerful and merry
+RUDE|Not polite
+LOYAL|A true friend who sticks by you
+FAIR|Treating everyone the same
+TRUST|To believe someone is honest
+CHEER|Shout to support your team
+SCORE|The points in a game
+COACH|The person who trains a team
+MEDAL|A prize for winning a race
+LAP|One time around the track or pool
+DIVE|Jump into water head first
+SKATE|Glide on ice
+SLED|Ride it down a snowy hill
+STICK|In hockey, you shoot the puck with it
+PUCK|The black disc used in hockey
+RINK|An ice surface for skating
+FIELD|A grassy place to play soccer
+PASS|Kick the ball to a teammate
+SPACE|Where the planets and stars are
+ORBIT|The path of a planet around the sun
+COMET|A ball of ice with a glowing tail
+MARS|The red planet
+VENUS|The hottest planet
+EARTH|The planet we live on
+ALIEN|A creature from another planet
+PILOT|A person who flies a plane
+CREW|A team that works on a ship or plane
+QUEST|A search or an adventure
+MAGIC|Tricks that seem impossible
+GIANT|A huge person in fairy tales
+MYTH|An old story about gods or heroes
+FABLE|A short story that teaches a lesson
+POEM|Writing with rhythm, sometimes rhyming
+RHYME|Cat and hat do this
+VERB|An action word, like run
+NOUN|A word for a person, place or thing
+PLOT|What happens in a story
+HERO|The brave main character
+TITLE|The name of a book
+INDEX|An alphabetical list at the back of a book
+FACT|Something that is true
+IDEA|A thought or plan
+CLUE|A hint that helps solve a mystery
+GUESS|An answer you are not sure of
+SOLVE|To find the answer
+SHARE|To give some to others
+*TUNDRA|Cold, treeless land in the far north|Caribou roam the Arctic tundra.
+*PREDATOR|An animal that hunts others for food|The owl is a night predator.
+*ECOSYSTEM|Living things and their surroundings working together|A pond is a small ecosystem.
+*CAMOUFLAGE|Colours or patterns that help an animal blend in|A snowshoe hare's camouflage turns white in winter.
+*EROSION|The wearing away of land by water or wind|Erosion carved the canyon.
+*FOSSIL|Remains of an ancient living thing in rock|We found a fossil of a shell.
+*MINERAL|A natural solid found in rocks, like quartz|Salt is a mineral.
+*QUARTZ|A clear, hard mineral|The geode was full of quartz crystals.
+*CRYSTAL|A solid with flat sides and a sparkly shape|Snowflakes are ice crystals.
+*VOLCANO|A mountain that can erupt|Lava poured from the volcano.
+*GLACIER|A huge, slow river of ice|The glacier carved out the valley.
+*FULCRUM|The point a lever turns on|The middle of a seesaw is its fulcrum.
+*FRICTION|The force that slows things when they rub|Friction stops the sled.
+*GRAVITY|The force that pulls things down|Gravity makes apples fall.
+*VIBRATE|To shake back and forth very fast|A guitar string vibrates to make sound.
+*REFLECT|To bounce back light or sound|Mirrors reflect light.
+*OPAQUE|Light cannot pass through it|A wooden door is opaque.
+*ANCIENT|Very, very old|We saw ancient pottery at the museum.
+*ARTIFACT|An object made by people long ago|The arrowhead is an ancient artifact.
+*PROVINCE|One of Canada's ten regions with its own government|Ontario is a province.
+*TERRITORY|One of Canada's three northern regions|Nunavut is a territory.
+*PRAIRIE|Flat, wide grassland|Wheat grows on the prairie.
+*FRACTION|A part of a whole, like one half|Three quarters is a fraction.
+*DECIMAL|A number with a dot in it, like 2.5|Money uses decimals.
+*PERIMETER|The distance all the way around a shape|The perimeter of the yard is 40 metres.
+*SYMMETRY|When both halves match exactly|A butterfly's wings show symmetry.
+*ESTIMATE|A smart guess about an amount|Estimate how many beans are in the jar.
+*FURIOUS|Extremely angry|He was furious when the tower fell.
+*NERVOUS|A little scared and worried|I was nervous before the test.
+*GENEROUS|Happy to give and share|Our generous neighbour shared her apples.
+*CAUTIOUS|Careful to avoid danger|Be cautious near thin ice.
+*EXHAUSTED|Extremely tired|We were exhausted after the hike.
+*MYSTERY|Something hard to explain|Who ate the cookies is a mystery.
+*ADVENTURE|An exciting trip or experience|Camping was a big adventure.
+*DISCOVER|To find something for the first time|Scientists discover new insects every year.
+*EXPLORE|To travel somewhere to learn about it|Let's explore the cave.
+*COURAGE|Bravery|It took courage to try out for the team.
+*TEAMWORK|Working together as a group|Teamwork helped us win the game.
+*ASTRONAUT|A person who travels to space|The astronaut floated in the space station.
+#N
+LUNG|You breathe with two of these
+HEART|It pumps blood around your body
+VEIN|A tube that carries blood back to the heart
+NERVE|It carries messages to and from the brain
+BRAIN|The body's control centre
+SKULL|The bones that protect your brain
+RIB|A curved bone that protects your chest
+CELL|The tiny building block of living things
+ORGAN|A body part with a job, like the stomach
+GERM|A tiny thing that can make you sick
+PULSE|The beat you can feel in your wrist
+FIBRE|The part of food that helps digestion
+ATOM|The tiniest bit of an element
+GAS|Matter that spreads out to fill space
+BOIL|Heat water until it bubbles
+FUEL|Something burned for energy
+SOLAR|Powered by the sun
+COAL|A black rock burned for energy
+POWER|Energy that makes things work
+WATT|A unit of electric power
+VOLT|A unit that measures electrical push
+AMP|A unit of electric current
+WIRE|A metal thread that carries electricity
+PLUG|You push it into an outlet
+FUSE|It breaks a circuit to stop too much current
+SPARK|A tiny flash of electricity or fire
+LIFT|The upward force on a plane's wings
+DRAG|The force that slows a plane in the air
+GLIDE|To fly smoothly without an engine
+KITE|A toy that flies on a string
+JET|A fast plane with powerful engines
+TRUSS|A frame of triangles that makes a bridge strong
+ARCH|A curved structure over an opening
+BRACE|A support that makes something stronger
+STEEL|A strong metal made mostly from iron
+IRON|A strong grey metal; magnets stick to it
+TIN|A soft silvery metal used for cans
+LUNAR|Having to do with the moon
+TIDE|The daily rise and fall of the sea
+NOVA|A star that suddenly gets much brighter
+PLUTO|A dwarf planet far from the sun
+AXIS|An imaginary line a planet spins around
+GENUS|A group of closely related species
+TRAIT|A feature passed from parents, like eye colour
+NICHE|An animal's role in its habitat
+ALGAE|Simple plant-like living things in water
+FUNGI|Mushrooms and moulds
+MOSS|A soft green plant that grows on rocks
+FERN|A leafy plant with no flowers
+CORAL|Tiny sea animals that build reefs
+REEF|A ridge of coral under the sea
+DELTA|Land formed where a river meets the sea
+TAX|Money people pay to the government
+VETO|The power to say no to a law
+COURT|Where judges decide cases
+JUDGE|The person in charge of a court
+RATIO|A comparison of two amounts, like 2 to 1
+PRIME|A number with only two factors, like 7
+MEAN|The average of a set of numbers
+MODE|The number that appears most often
+RANGE|Highest value minus lowest value
+GRID|A pattern of squares
+UNIT|A standard amount, like a metre
+SCALE|The ratio used on a map
+CODE|Instructions written for a computer
+LOOP|Code that repeats
+BUG|A mistake in computer code
+DEBUG|To find and fix mistakes in code
+PIXEL|A tiny dot on a screen
+INPUT|Data that goes into a computer
+ROBOT|A machine that can do tasks by itself
+OBEY|To follow a rule or order
+ALERT|Watchful and ready
+BLEAK|Cold, gloomy and hopeless
+VIVID|Very bright and clear
+TIMID|Shy and easily scared
+NOBLE|Having fine qualities like honesty and courage
+GRIM|Very serious and gloomy
+WARY|Careful and a bit suspicious
+BRISK|Quick and lively, like a ___ walk
+DENSE|Thick and tightly packed
+ARID|Very dry, like a desert
+HUMID|Damp and sticky, like summer air
+FROST|Ice crystals on a cold morning
+SLEET|Rain that freezes as it falls
+FLOOD|Too much water over dry land
+SMOG|Smoke mixed with fog
+OZONE|A gas layer that shields Earth from the sun's rays
+*DIGESTION|Breaking down food so the body can use it|Chewing is the first step of digestion.
+*SKELETON|The frame of bones in your body|The human skeleton has 206 bones.
+*NUTRIENT|Something in food that helps you grow|Protein is an important nutrient.
+*EVAPORATE|To change from a liquid into a gas|Puddles evaporate in the sun.
+*CONDENSE|To change from a gas into a liquid|Steam condenses on a cold mirror.
+*SOLUTION|A mixture where one thing dissolves in another|Salt water is a solution.
+*DISSOLVE|To mix completely into a liquid|Sugar will dissolve in warm tea.
+*RENEWABLE|Can be used again and never runs out|Wind is a renewable resource.
+*CONSERVE|To save and not waste|Turn off lights to conserve energy.
+*SPECIES|A group of living things that can breed together|The monarch is a species of butterfly.
+*ADAPTATION|A feature that helps a living thing survive|Thick fur is an adaptation to the cold.
+*EXTINCT|No longer living anywhere on Earth|Dinosaurs are extinct.
+*INVASIVE|A species that spreads and harms a new habitat|Zebra mussels are invasive in the Great Lakes.
+*CIRCUIT|A path that electricity flows around|The bulb lit when we closed the circuit.
+*CONDUCTOR|A material that lets electricity flow through it|Copper is a good conductor.
+*INSULATOR|A material that blocks electricity or heat|Rubber is an insulator.
+*TURBINE|A machine turned by wind or water to make power|The wind spins the turbine.
+*THRUST|The force that pushes a plane forward|Jet engines create thrust.
+*ASTEROID|A rocky object that orbits the sun|An asteroid belt lies between Mars and Jupiter.
+*GALAXY|A huge group of billions of stars|We live in the Milky Way galaxy.
+*TELESCOPE|A tool that makes faraway things look closer|We saw Saturn's rings through a telescope.
+*SATELLITE|An object that orbits a planet|The moon is Earth's natural satellite.
+*ECLIPSE|When one object in space blocks another's light|We watched the solar eclipse with special glasses.
+*DEMOCRACY|Government where citizens vote for leaders|Canada is a democracy.
+*PARLIAMENT|Canada's law-making body in Ottawa|Parliament passed a new law.
+*CITIZEN|A member of a country|Every citizen can vote at eighteen.
+*COLONY|A place settled and ruled by another country|New France was a French colony.
+*VOYAGEUR|A French-Canadian canoe traveller in the fur trade|The voyageur paddled for weeks.
+*IMMIGRANT|A person who moves to a new country to live|My grandmother was an immigrant.
+*EQUATION|A math sentence with an equals sign|Solve the equation 3 + x = 10.
+*INTEGER|A whole number: positive, negative or zero|Minus four is an integer.
+*PERCENT|Out of one hundred|Fifty percent means half.
+*VARIABLE|A letter that stands for an unknown number|In 2 + n = 5, n is the variable.
+*ALGORITHM|Step-by-step instructions to solve a problem|A recipe is a kind of algorithm.
+*PERSEVERE|To keep trying even when it is hard|Persevere and you will solve it.
+*RELUCTANT|Not wanting to do something|He was reluctant to jump into the cold lake.
+*ABUNDANT|More than enough|Berries are abundant in July.
+*METICULOUS|Very careful about small details|She is meticulous with her drawings.
+*DILIGENT|Hard-working and careful|The diligent student checked every answer.
+*TRANQUIL|Calm and peaceful|The lake was tranquil at dawn.
+#C
+AGILE|Quick and nimble
+APT|Fitting; suitable
+AVID|Very keen, like an ___ reader
+BLAND|Without much flavour
+CRAG|A steep, rugged rock
+DEFT|Skilful and quick
+DOUR|Stern and gloomy
+DROLL|Funny in an odd way
+EERIE|Strange and spooky
+EVADE|To escape or avoid
+FEAT|A great achievement
+FEINT|A fake move to trick an opponent
+FERAL|Wild, not tame
+FLAIR|A natural talent
+FROND|A large leaf of a fern or palm
+GAUNT|Very thin and bony
+GLEAN|To gather bit by bit
+GUILE|Clever trickery
+HAVEN|A safe place
+HEED|To pay attention to
+HONE|To sharpen a skill
+IRK|To annoy
+JEST|A joke
+KEEN|Eager; also sharp
+LAUD|To praise
+LITHE|Bending easily and gracefully
+LURK|To hide and wait
+MEEK|Quiet and gentle
+MIRTH|Laughter and fun
+MURKY|Dark and cloudy, like ___ water
+NAIVE|Too trusting; lacking experience
+OPAL|A gem with shimmering rainbow colours
+OMEN|A sign of what will happen
+PALE|Light in colour
+PLUCK|Courage, or to pull quickly
+QUELL|To calm or put an end to
+QUIRK|An odd habit
+RELIC|An object surviving from long ago
+ROGUE|A rascal
+RUSE|A trick
+SCANT|Barely enough
+SLY|Sneaky and clever
+SOAR|To fly high
+STERN|Strict and serious; also the back of a boat
+STOIC|Calm and not showing feelings
+SURLY|Rude and grumpy
+TAUNT|To tease meanly
+TERSE|Short and to the point
+TOIL|Hard work
+VAGUE|Not clear
+VEX|To annoy or puzzle
+WANE|To grow smaller, like the moon after it is full
+WRATH|Great anger
+WRY|Dryly funny
+YEARN|To long for
+ZEAL|Great energy and eagerness
+ZEST|Lively enjoyment
+ABODE|A home
+ADAGE|An old saying
+AWRY|Off course; gone wrong
+BASK|To lie in warmth
+BRAWN|Muscle strength
+CHASM|A deep crack in the earth
+DIRE|Very serious; terrible
+EPIC|A long heroic story; grand
+ETCH|To carve lines into a surface
+FLUKE|A lucky chance
+GALE|A very strong wind
+GLIB|Smooth-talking but shallow
+HUSK|The dry outer cover of corn
+IRATE|Very angry
+KNACK|A special skill
+LUCID|Clear and easy to understand
+MOTIF|A repeated pattern or idea
+OUST|To force out
+PERIL|Serious danger
+PROWL|To move quietly like a hunter
+REVEL|To enjoy greatly
+SAGE|A wise person; also an herb
+SNARE|A trap
+SWAY|To move side to side
+TANGY|Sharp-tasting
+TEPID|Lukewarm
+UNITY|Being together as one
+VERGE|The edge or brink
+*BENEVOLENT|Kind and wanting to do good|The benevolent queen fed the poor.
+*EPHEMERAL|Lasting a very short time|A soap bubble is ephemeral.
+*UBIQUITOUS|Found everywhere|Phones are ubiquitous today.
+*GREGARIOUS|Friendly and enjoys company|Our gregarious dog greets everyone.
+*PERSEVERANCE|Not giving up|Perseverance helped her finish the marathon.
+*RESILIENT|Able to bounce back from hard times|Resilient kids keep trying.
+*AMBIGUOUS|Having more than one meaning|The ending of the story was ambiguous.
+*CHAMELEON|A lizard that changes colour|The chameleon turned green on the leaf.
+*RHYTHM|A regular, repeated beat|Clap along to the rhythm.
+*SILHOUETTE|A dark outline against a light background|We saw the silhouette of a moose at sunset.
+*CAMARADERIE|Friendship and trust in a group|The team's camaraderie was strong.
+*MISCHIEVOUS|Playfully causing trouble|The mischievous puppy hid my sock.
+*NOCTURNAL|Active at night|Owls are nocturnal.
+*HYPOTHESIS|A guess you can test|My hypothesis is that ice melts faster in salt water.
+*ARCHIPELAGO|A group of islands|Canada's Arctic archipelago is huge.
+*EQUILATERAL|Having all sides equal|We drew an equilateral triangle.
+*DIAMETER|A line across a circle through its centre|The diameter of the pizza is 30 cm.
+*ISOSCELES|A triangle with two equal sides|We drew an isosceles triangle.
+*VOCABULARY|All the words a person knows|Crosswords grow your vocabulary.
+*ONOMATOPOEIA|A word that sounds like what it means, like buzz|Sizzle is an example of onomatopoeia.
+*ALLITERATION|Words starting with the same sound in a row|Silly snakes slither is alliteration.
+*PERSPECTIVE|A point of view|Try to see it from her perspective.
+*MAGNANIMOUS|Generous and forgiving|The magnanimous winner shook every hand.
+*TENACIOUS|Holding on firmly; not giving up|The tenacious goalie stopped every shot.
+*JUBILANT|Very happy after a success|The jubilant team lifted the trophy.
+*FEROCIOUS|Very fierce|The ferocious storm knocked over trees.
+*IMMACULATE|Perfectly clean|Her room was immaculate.
+*INGENIOUS|Very clever and inventive|What an ingenious invention!
+*NONCHALANT|Calm and casual|He was nonchalant before the big game.
+*PANDEMONIUM|Wild and noisy confusion|The surprise party caused pandemonium.
+*SERENDIPITY|A happy accident|Finding the lost ring was serendipity.
+*CATASTROPHE|A sudden disaster|The flood was a catastrophe.
+*EXTRAVAGANT|Spending too much; over the top|The extravagant cake had six layers.
+#A1
+ACRE|A unit of land area
+AISLE|Walkway between rows of seats
+ALIBI|Proof you were somewhere else
+ALLOY|A mix of metals, like bronze
+ALOFT|Up in the air
+AMEND|Change for the better
+APRON|Kitchen cover-up
+ARENA|Hockey or concert venue
+AROMA|Pleasant smell, like fresh coffee
+ATLAS|Book of maps
+AUDIT|Official check of the books
+AWASH|Flooded
+BATON|Relay runner's stick
+BISON|Prairie buffalo
+BLURB|Short promo text on a book jacket
+BRINE|Salty water for pickling
+BUOY|Floating marker in a harbour
+CABIN|Cottage in the woods
+CAMEO|Brief appearance by a star in a film
+CANAL|Rideau, for one
+CARGO|Freight on a ship
+CEDAR|Fragrant wood used for closets
+CHORE|Routine household task
+CIDER|Apple drink
+CLASP|Fastener on a necklace
+CLOAK|Sleeveless cape
+COVE|Small sheltered bay
+CREST|Top of a wave
+CRISP|Firm and fresh, like lettuce
+CRYPT|Underground vault in a church
+DECOY|Fake duck used by hunters
+DEPOT|Storage place for buses or goods
+DITTO|The same again
+DONOR|Blood bank visitor
+DRAFT|First version of a document
+DUVET|Quilt for a bed
+EASEL|Painter's stand
+ELITE|The best of a group
+EQUIP|Supply with gear
+ERUPT|Burst out, like a volcano
+ESSAY|Short piece of writing
+ETHIC|Moral principle
+EVOKE|Bring to mind
+EXILE|Forced absence from home
+FACET|One side of a cut gem
+FERRY|Boat to Toronto Island
+FLASK|Small bottle for a hip pocket
+FLINT|Stone that makes sparks
+FORGE|Blacksmith's workshop
+GAVEL|Judge's hammer
+GLAZE|Shiny coating on a donut
+GROVE|Small group of trees
+GUILD|Association of craftspeople
+HEIST|Bank robbery
+HELM|Ship's steering wheel
+HOIST|Raise with ropes
+IDIOM|Expression like "break a leg"
+IGLOO|Snow house
+INLET|Narrow arm of the sea
+IVORY|Piano key material, once
+JOUST|Medieval lance contest
+KAYAK|One-person paddle boat
+LADLE|Soup server
+LAPEL|Fold on a suit jacket
+LASSO|Cowboy's rope
+LEDGE|Narrow shelf on a cliff
+LILAC|Purple flowering shrub
+LINEN|Fabric made from flax
+LLAMA|Andean pack animal
+LOBBY|Hotel entrance hall
+LODGE|Ski resort building
+MANOR|Country estate house
+MERIT|Worthiness
+MOTTO|Guiding phrase
+MURAL|Wall painting
+NOMAD|Wanderer with no fixed home
+NOVEL|Long work of fiction
+OASIS|Green spot in a desert
+OCTET|Group of eight musicians
+OPERA|Sung drama
+PATIO|Backyard deck area
+PEDAL|Bicycle part you push
+PIVOT|Turn on a point
+PLAZA|Public square
+POLKA|Lively folk dance
+PRAWN|Large shrimp
+PROSE|Ordinary writing, not poetry
+QUILT|Patchwork bedcover
+QUOTA|Fixed share
+RADAR|Speed trap device
+RAVEN|Large black bird
+REALM|Kingdom
+RELAY|Team race
+RENEW|Extend, like a library loan
+RIVAL|Competitor
+ROBIN|Red-breasted songbird
+ROUTE|Path taken
+SALSA|Spicy dip, or a Latin dance
+SATIN|Smooth, glossy fabric
+SAUNA|Steam room
+SCARF|Winter neck warmer
+SCENT|Smell
+SCOUT|Talent spotter
+SHEAR|Cut wool from a sheep
+SHRUB|Small bush
+SIEGE|Military blockade of a city
+SONAR|Submarine's detection system
+SPICE|Cinnamon or cumin
+SPIRE|Church steeple
+STOVE|Kitchen range
+SUITE|Set of hotel rooms
+SYRUP|Maple ___
+TALON|Eagle's claw
+TEMPO|Speed of a piece of music
+TENOR|High male singing voice
+THEME|Main subject
+TIARA|Small jewelled crown
+TOPAZ|Yellow gemstone
+TORCH|Flaming light
+TOTEM|Carved pole emblem
+TROUT|Freshwater fish
+TULIP|Ottawa festival flower
+TUNIC|Loose, long shirt
+TUTOR|Private teacher
+USHER|Theatre guide
+VALET|Car parker at a hotel
+VAULT|Bank safe
+VENUE|Event location
+VERSE|Line of poetry
+VIGIL|All-night watch
+VILLA|Holiday house abroad
+VIOLA|Slightly larger violin
+VOGUE|Fashion; also a magazine
+WAFER|Thin crisp biscuit
+WALTZ|Ballroom dance in 3/4 time
+WHARF|Pier for boats
+YACHT|Luxury sailboat
+YEAST|Bread rising agent
+*ABUNDANCE|A very large quantity|The garden produced an abundance of tomatoes.
+*AMBITIOUS|Eager to succeed|She set an ambitious goal for the year.
+*ANONYMOUS|Of unknown name|The donation was anonymous.
+*BOUNDARY|A dividing line|The river forms the boundary between the farms.
+*CANDIDATE|Person applying for a job or office|Each candidate gave a short speech.
+*CHARISMA|Compelling charm|The coach had real charisma.
+*CONSENSUS|General agreement|The team reached a consensus.
+*CURRICULUM|Subjects taught in a school|Coding is now part of the curriculum.
+*DILEMMA|A difficult choice|Staying or leaving was a real dilemma.
+*ECCENTRIC|Unconventional and a bit odd|Our eccentric neighbour keeps peacocks.
+*ENTHUSIASM|Intense, eager enjoyment|The kids greeted the snow with enthusiasm.
+*FLEXIBLE|Able to bend or adapt|My work hours are flexible.
+*GENUINE|Truly what it claims to be|It was a genuine apology.
+*HOSPITALITY|Friendly welcome to guests|We thanked them for their hospitality.
+*INTEGRITY|Being honest and having strong principles|She is known for her integrity.
+*JEOPARDY|Danger of loss or harm|The deal was in jeopardy.
+*LANDMARK|A recognizable feature or a turning point|The CN Tower is a landmark.
+*MOMENTUM|Force gained by motion or progress|The team gained momentum after the first goal.
+*NOSTALGIA|Wistful longing for the past|Old photos fill me with nostalgia.
+*OPTIMISM|Hopefulness about the future|Her optimism is contagious.
+*PARADOX|A seemingly contradictory statement|"Less is more" is a paradox.
+*RESILIENCE|Ability to recover quickly|The town showed resilience after the flood.
+*SABOTAGE|Deliberately damage or obstruct|Someone tried to sabotage the project.
+*SPECTACLE|An impressive public display|The fireworks were a spectacle.
+*SYMPATHY|Feelings of pity and sorrow for someone|We sent a card of sympathy.
+*THRESHOLD|A doorway, or the point where something begins|We are on the threshold of a breakthrough.
+*VERSATILE|Able to do many things well|A versatile player can play any position.
+*WHIMSICAL|Playfully quaint|The book has whimsical drawings.
+#A2
+ABATE|Lessen in intensity
+ABBEY|Monastery or convent
+ADORN|Decorate
+AFOOT|Under way
+AGLOW|Shining warmly
+ALIGN|Line up
+ALLOT|Hand out shares
+AMASS|Gather a large amount
+AMPLE|More than enough
+ANNEX|Building extension
+ANVIL|Blacksmith's iron block
+ASSET|Something valuable
+ATONE|Make amends
+BARGE|Flat-bottomed river boat
+BAYOU|Louisiana swamp
+BEFIT|Be suitable for
+BERTH|Bunk on a ship
+BLUFF|Fake confidence; also a steep bank
+BOAST|Brag
+BOUGH|Large tree branch
+BRAWL|Noisy fight
+BRUNT|Main force of a blow
+CADET|Military trainee
+CAPER|Playful leap, or a heist
+CHANT|Repeated phrase from a crowd
+CIVIC|Relating to a city
+CLEFT|Split or divided
+COUP|Sudden seizure of power
+CRANK|Grumpy person
+DETER|Discourage
+DINGY|Dull and dirty
+DIRGE|Funeral song
+DOWDY|Unfashionable
+DREGS|Last bits at the bottom
+DWELL|Live; also linger on
+ELDER|Older person; also a tree
+ELOPE|Run off to marry
+ENACT|Make into law
+ENSUE|Follow as a result
+EPOXY|Strong two-part glue
+EVICT|Throw out a tenant
+EXERT|Apply, as effort
+FEUD|Long-running quarrel
+FLEET|Group of ships; also quick
+FLORA|Plant life of a region
+FOLLY|Foolishness
+FORGO|Do without
+FRANK|Open and honest
+FROTH|Foam on a latte
+GLEAM|Shine
+GLINT|Small flash of light
+GLOOM|Darkness, or sadness
+GORGE|Narrow valley; also eat greedily
+GRIME|Ingrained dirt
+GROUT|Tile filler
+GUISE|Outward appearance
+HARDY|Robust
+HASTE|Hurry
+HAVOC|Chaos
+HEDGE|Shrub fence
+HOARD|Secret stockpile
+HOVEL|Shack
+HUSKY|Sled dog; also hoarse
+IDLE|Inactive
+INGOT|Bar of gold
+KNOLL|Small round hill
+LANCE|Knight's spear
+LATCH|Gate catch
+LEVY|Impose, as a tax
+LIBEL|Written defamation
+LOFTY|High; also noble
+LURID|Shockingly vivid
+MATTE|Not glossy
+MAXIM|Short saying
+MERGE|Combine
+MOGUL|Business tycoon
+NOTCH|V-shaped cut
+ONSET|Beginning
+OUNCE|Small unit of weight
+OUTDO|Surpass
+PERCH|Bird's resting place
+PIOUS|Devout
+PRANK|Practical joke
+PRIOR|Earlier
+PROBE|Investigate
+PRUNE|Trim a tree; also a dried plum
+PUNY|Weak and small
+RALLY|Mass gathering; also a recovery
+REIGN|Rule as a monarch
+REMIT|Area of responsibility
+RESIN|Sticky tree sap
+RIGID|Stiff
+RIVET|Metal pin; also grip attention
+ROAM|Wander
+ROUSE|Wake up
+RUDDY|Reddish, as cheeks
+SCOUR|Scrub hard; also search thoroughly
+SHIRK|Avoid a duty
+SIEVE|Kitchen strainer
+SINEW|Tendon
+SLEEK|Smooth and glossy
+SLUMP|Sudden decline
+SMIRK|Smug smile
+STALK|Plant stem; also follow stealthily
+STARK|Bare and severe
+STEEP|Sharply sloped; also soak
+STOUT|Sturdy
+SURGE|Sudden rush
+SWIFT|Fast
+TAPER|Narrow gradually
+TREK|Long, hard journey
+TRUCE|Ceasefire
+UTTER|Complete; also say
+VALID|Well-founded
+VOID|Empty space
+WADE|Walk through water
+WAIVE|Give up, as a right
+WARP|Twist out of shape
+WEARY|Tired
+*ADVERSITY|Hardship and misfortune|She stayed calm in the face of adversity.
+*ALLEVIATE|Make less severe|A new road should alleviate traffic.
+*ANTIQUATED|Old-fashioned and outdated|The office still uses an antiquated fax machine.
+*ARTICULATE|Able to express ideas clearly|He gave an articulate answer.
+*BENEFACTOR|A person who gives money or help|An anonymous benefactor funded the library.
+*CATALYST|Something that causes change|The storm was a catalyst for new building rules.
+*CLANDESTINE|Done in secret|They held a clandestine meeting.
+*COHERENT|Logical and consistent|Write a coherent summary.
+*CONCISE|Brief but complete|Keep your answer concise.
+*CREDIBLE|Believable|The witness was credible.
+*DEFERENCE|Polite respect|They spoke with deference to the elders.
+*DETRIMENT|Harm or damage|Screens late at night are a detriment to sleep.
+*EMPATHY|Understanding another's feelings|Good doctors show empathy.
+*EPIPHANY|A sudden realization|She had an epiphany in the shower.
+*EXEMPLARY|Serving as a perfect example|His conduct was exemplary.
+*FORTITUDE|Courage in pain or adversity|It took fortitude to finish the climb.
+*FRIVOLOUS|Not serious; silly|It was a frivolous lawsuit.
+*HYPOCRISY|Claiming beliefs you don't follow|The speech was full of hypocrisy.
+*IMPARTIAL|Fair and unbiased|A referee must be impartial.
+*INEVITABLE|Certain to happen|Change is inevitable.
+*LUCRATIVE|Very profitable|It became a lucrative business.
+*MEDIOCRE|Only average; not very good|The food was mediocre.
+*MITIGATE|Make less severe|Trees mitigate summer heat.
+*NEGLIGENT|Failing to take proper care|The landlord was negligent.
+*PLAUSIBLE|Seemingly reasonable|That is a plausible explanation.
+*PRECEDENT|An earlier example used as a guide|The ruling set a precedent.
+*RECIPROCATE|Respond in kind|They invited us, so we will reciprocate.
+*RESOLUTE|Determined and unwavering|She was resolute in her decision.
+*TEDIOUS|Long and boring|Filing taxes is tedious.
+*UNANIMOUS|Agreed by everyone|The vote was unanimous.
+*VINDICATE|Clear of blame or suspicion|The new evidence will vindicate him.
+*ZEALOUS|Full of energetic devotion|He is a zealous supporter of the team.
+#A3
+ABHOR|Detest
+ABYSS|Bottomless pit
+ACRID|Sharp and bitter, like smoke
+ADDLE|Muddle or confuse
+AFFIX|Attach
+ALLAY|Calm, as fears
+AMBLE|Walk at a leisurely pace
+ASKEW|Crooked
+AUGUR|Predict
+BALK|Refuse to go on
+BEGET|Give rise to
+BOON|Benefit
+BROOD|Worry moodily
+CANT|Insincere, pious talk
+CHAFE|Rub; also irritate
+CLOUT|Influence
+COAX|Persuade gently
+CREDO|Statement of beliefs
+CULL|Select and remove
+DAUNT|Intimidate
+DECRY|Publicly denounce
+DELVE|Dig deeply into
+DOGMA|Rigid set of beliefs
+DROSS|Rubbish
+DUPE|Deceive
+EBB|Recede, like the tide
+EDIFY|Instruct and improve
+ENDOW|Give a quality or money to
+EXALT|Praise highly
+EXTOL|Praise enthusiastically
+FEIGN|Pretend
+FLAIL|Wave wildly
+FORAY|Brief raid or venture
+GAUDY|Showy and tasteless
+GENRE|Category of art or writing
+GLOAT|Smugly enjoy a rival's misfortune
+GRAFT|Hard work; also a spliced plant shoot
+GUSTO|Hearty enjoyment
+HEFTY|Large and heavy
+IMBUE|Fill or inspire
+IMPEL|Drive forward
+INCUR|Bring upon oneself
+INFER|Deduce
+IRONY|Humour of opposites
+JAUNT|Short pleasure trip
+JIBE|Agree; also a taunt
+LAPSE|Brief failure
+LARK|Bit of fun; also a songbird
+LEERY|Wary
+LIVID|Furious
+LOATH|Unwilling
+MAR|Spoil
+MUSE|Ponder; also a source of inspiration
+OAF|Clumsy person
+PARCH|Dry out
+PARRY|Ward off a blow
+PETTY|Trivial
+POMP|Ceremonial display
+PRONE|Likely; also lying face down
+PRY|Snoop
+QUALM|Uneasy doubt
+QUERY|Question
+RAPT|Fully absorbed
+REPEL|Drive back
+RIFE|Widespread
+SCOFF|Mock
+SCORN|Open contempt
+SHUN|Avoid
+SKEW|Distort
+SLOTH|Laziness; also a slow mammal
+SNUB|Ignore pointedly
+SPATE|Sudden flood
+STINT|Period of work
+TACT|Diplomatic sensitivity
+TAINT|Contaminate
+TARDY|Late
+TOUT|Promote loudly
+UPEND|Turn upside down
+VENT|Express, as anger
+VILE|Very unpleasant
+VOUCH|Confirm or support
+WIELD|Hold and use
+WILT|Droop
+WINCE|Grimace
+YIELD|Produce; also give way
+ZANY|Wacky
+*AMBIVALENT|Having mixed feelings|She felt ambivalent about moving.
+*ARBITRARY|Based on random choice, not reason|The rule seemed arbitrary.
+*BELLIGERENT|Hostile and aggressive|The belligerent fan was ejected.
+*CANDOUR|Openness and honesty|I appreciated her candour.
+*CIRCUMSPECT|Cautious and careful|Be circumspect about what you post.
+*COMPLACENT|Smugly satisfied; not alert to danger|Don't get complacent after one win.
+*CONUNDRUM|A confusing problem|Parking downtown is a daily conundrum.
+*DIATRIBE|A bitter verbal attack|He launched into a diatribe about taxes.
+*DIGRESS|Wander from the main topic|Let me digress for a moment.
+*DISCERNING|Showing good judgment|A discerning reader will spot the flaw.
+*DOGMATIC|Insisting one's opinions are right|He is dogmatic about diets.
+*EGALITARIAN|Believing all people are equal|They run an egalitarian household.
+*ELOQUENT|Fluent and persuasive|She gave an eloquent toast.
+*EMBELLISH|Add decorative or exaggerated detail|He tends to embellish his stories.
+*ENIGMATIC|Mysterious|She gave an enigmatic smile.
+*GRATUITOUS|Uncalled for|The film had gratuitous violence.
+*IMPETUOUS|Acting quickly without thought|An impetuous decision cost him.
+*INCESSANT|Never stopping|The incessant rain flooded the road.
+*INDOLENT|Lazy|An indolent afternoon by the lake.
+*INNOCUOUS|Harmless|It was an innocuous question.
+*JUDICIOUS|Showing good judgment|A judicious use of funds.
+*MALLEABLE|Easily shaped or influenced|Gold is a malleable metal.
+*OBSOLETE|No longer in use|Fax machines are nearly obsolete.
+*OMINOUS|Threatening; suggesting bad things ahead|Ominous clouds gathered.
+*PEDANTIC|Overly concerned with minor rules|His pedantic corrections annoyed everyone.
+*PLACATE|Calm and appease|He bought flowers to placate her.
+*PRAGMATIC|Practical rather than idealistic|We need a pragmatic solution.
+*PRECARIOUS|Dangerously unstable|The ladder looked precarious.
+*PROLIFIC|Producing a great deal|A prolific author of mysteries.
+*REDUNDANT|No longer needed; repetitive|The extra step was redundant.
+*SCRUTINY|Close examination|The budget came under scrutiny.
+*SUPERFLUOUS|More than needed|Cut the superfluous words.
+*TANGIBLE|Real and touchable|We saw tangible results.
+*TENUOUS|Very weak or slight|The link between the events is tenuous.
+*VENERABLE|Respected because of age or wisdom|A venerable old oak.
+*VERBOSE|Using more words than needed|His emails are verbose.
+#A4
+ADO|Fuss
+AERIE|An eagle's nest
+ALOE|Soothing plant gel
+APEX|Highest point
+ARIA|Opera solo
+AURA|Distinctive atmosphere
+BALM|Soothing ointment
+BANAL|Dull and unoriginal
+BEVY|Large group
+BILK|Cheat out of money
+CACHE|Hidden store
+CLOY|Become sickeningly sweet
+COY|Pretending shyness
+DAIS|Raised platform
+DEBUT|First appearance
+EDICT|Official order
+EGRET|White wading bird
+ELUDE|Escape from
+EMBER|Glowing coal
+ENNUI|Listless boredom
+EPOCH|Era
+ERODE|Wear away
+ETUDE|Musical study
+EXUDE|Give off
+FARCE|Absurd comedy
+FETID|Foul-smelling
+FLOUT|Openly disregard
+GAMUT|Full range
+GAFFE|Social blunder
+GIST|Main point
+GLUT|Oversupply
+HAIKU|Seventeen-syllable poem
+IDYLL|Peaceful, idealized scene
+INANE|Silly; senseless
+IOTA|Tiny amount
+JADED|Weary from overexposure
+KUDOS|Praise
+LAX|Not strict
+LIEU|In ___ of (instead of)
+MAVEN|Expert
+MOOT|Of no practical significance
+NADIR|Lowest point
+OGLE|Stare at
+ONUS|Burden of responsibility
+OPINE|Give one's view
+OVERT|Done openly
+PIQUE|Irritation; to arouse
+PITHY|Concise and meaningful
+PLAIT|Braid
+POISE|Composure
+QUAFF|Drink heartily
+QUASH|Put down; cancel
+RANT|Speak at length angrily
+REBUT|Counter an argument
+RETRO|Imitating past styles
+SATE|Satisfy fully
+SAVVY|Shrewd understanding
+SCION|Heir
+SHEEN|Soft shine
+SPURN|Reject with contempt
+STAID|Sedate and respectable
+SUAVE|Smoothly charming
+TACIT|Understood without words
+TAUT|Tightly stretched
+TENET|Principle
+TOME|Large, heavy book
+TRITE|Overused
+USURP|Seize power wrongfully
+VAPID|Lacking liveliness
+VENAL|Open to bribery
+VERVE|Enthusiasm
+VIE|Compete
+WEAN|Gradually withdraw
+WHIM|Sudden fancy
+WILY|Cunning
+YORE|Days of ___ (long ago)
+ACME|Peak
+ADEPT|Highly skilled
+AGOG|Eagerly excited
+AMISS|Wrong; out of order
+AVERT|Prevent
+BLASE|Unimpressed
+CHIDE|Scold mildly
+COVET|Desire eagerly
+CURT|Rudely brief
+DEIGN|Condescend
+DOTE|Be excessively fond
+EMEND|Correct a text
+ENVOY|Diplomat
+EPEE|Fencing sword
+FRAY|Unravel; also a fight
+HALE|Healthy, especially when older
+INEPT|Clumsy; incompetent
+INURE|Accustom to hardship
+LIMN|Depict
+MIRE|Swamp; to entangle
+NAPE|Back of the neck
+OPUS|Musical work
+PARE|Trim
+REAM|500 sheets of paper
+SERE|Dry and withered
+SLAKE|Quench
+SMUG|Self-satisfied
+SPRY|Lively for one's age
+UMBRA|Darkest part of a shadow
+VEER|Change direction suddenly
+WREST|Pull away forcibly
+*OBFUSCATE|Deliberately make unclear|Jargon can obfuscate a simple idea.
+*SYCOPHANT|A servile flatterer|The king kept a sycophant at his side.
+*PERFUNCTORY|Done with minimal effort|He gave a perfunctory nod.
+*EQUANIMITY|Calmness under stress|She faced the crisis with equanimity.
+*LOQUACIOUS|Very talkative|The loquacious guest held court all evening.
+*PERNICIOUS|Harmful in a gradual way|Misinformation has a pernicious effect.
+*QUIXOTIC|Idealistic and impractical|It was a quixotic campaign.
+*SANGUINE|Optimistic|He was sanguine about the outcome.
+*TRUCULENT|Eager to fight|The truculent critic attacked every play.
+*ESOTERIC|Understood by only a few|Competitive birding is an esoteric hobby.
+*INSOUCIANT|Casually unconcerned|Her insouciant shrug said it all.
+*LACONIC|Using very few words|He gave a laconic reply.
+*OBSEQUIOUS|Excessively eager to please|The obsequious waiter hovered nearby.
+*PROPITIOUS|Favourable|It was a propitious moment to begin.
+*RECALCITRANT|Stubbornly uncooperative|The recalcitrant mule refused to move.
+*VICARIOUS|Experienced through another person|She felt a vicarious thrill at her son's win.
+*PULCHRITUDE|Physical beauty|A landscape of rare pulchritude.
+*ZEITGEIST|The spirit of the times|The song captured the zeitgeist.
+*PARSIMONIOUS|Extremely frugal|The parsimonious uncle reused tea bags.
+*INEFFABLE|Too great for words|The view from the summit was ineffable.
+*MELLIFLUOUS|Sweet-sounding|Her mellifluous voice filled the hall.
+*OBDURATE|Stubbornly refusing to change|He remained obdurate despite the evidence.
+*PENCHANT|A strong liking|She has a penchant for puzzles.
+*EBULLIENT|Cheerful and full of energy|The ebullient host greeted every guest.
+*ACQUIESCE|Accept reluctantly|The board would not acquiesce.
+*FASTIDIOUS|Very attentive to detail|A fastidious editor caught every comma.
+*GARRULOUS|Excessively talkative|The garrulous barber knew everyone's news.
+*HEGEMONY|Dominance of one group over others|The empire's hegemony lasted centuries.
+*IDIOSYNCRASY|A peculiar habit|Humming while reading is his idiosyncrasy.
+*JUXTAPOSE|Place side by side for contrast|The exhibit juxtaposes old and new.
+*NEFARIOUS|Wicked|The villain had a nefarious scheme.
+*OSTENSIBLY|Apparently, but perhaps not actually|Ostensibly a holiday, it was really a work trip.
+#A5
+ADIT|Horizontal mine entrance
+ADZE|Woodworker's arched axe
+AGLET|Shoelace tip
+AMBIT|Scope or extent
+ARETE|Sharp mountain ridge
+ASANA|Yoga pose
+ASP|Cleopatra's snake
+ATOLL|Ring-shaped coral island
+AVER|Assert
+BIGHT|Bend in a coastline
+BRIO|Vigour and vivacity
+CAIRN|Pile of stones as a marker
+CAVIL|Make petty objections
+CHARY|Cautious
+DOYEN|Senior member of a group
+DRYAD|Tree nymph
+EDDY|Small whirlpool
+ERNE|Sea eagle
+ESKER|Glacial gravel ridge
+ETUI|Small ornamental needle case
+EYOT|Small river island
+FEN|Low, marshy land
+FETE|Honour with a celebration
+FURZE|Gorse
+FUSTY|Stale and old-fashioned
+GELID|Icy cold
+GIBE|Taunt
+HOARY|Grey with age; also trite
+ICHOR|Blood of the Greek gods
+JAPE|Practical joke
+KITH|___ and kin
+LANAI|Hawaiian veranda
+LIEGE|Feudal lord
+LOESS|Wind-blown silt deposit
+MERE|Small lake; also nothing more than
+MIEN|Bearing or demeanour
+MOIL|Drudgery
+MOUE|Little pout
+NAIAD|Water nymph
+NEAP|Tide with the least range
+NONCE|For the ___ (for now)
+OBI|Kimono sash
+OKAPI|Giraffe relative of the Congo
+OLIO|Hodgepodge
+ORT|Table scrap
+OSIER|Willow twig used in basketry
+PAEAN|Song of praise
+PALL|Gloomy cloud; also a coffin cloth
+PERT|Cheeky
+PIPIT|Small ground-dwelling songbird
+REIFY|Treat an idea as a real thing
+RHEA|Flightless South American bird
+RILE|Irritate
+ROIL|Stir up; agitate
+SALVO|Burst of gunfire or criticism
+SATYR|Goat-legged woodland god
+SCREE|Loose rock on a slope
+SEPAL|Leaf-like part below a petal
+SHEAF|Bundle of grain stalks
+SKEIN|Loose coil of yarn
+SKUA|Predatory seabird
+SKULK|Lurk furtively
+SOUGH|Moaning sound of wind
+STELE|Inscribed stone slab
+STOMA|Pore in a leaf
+TAPIR|Hoofed mammal with a short trunk
+TARN|Small mountain lake
+TERN|Gull-like diving bird
+TOR|Rocky hilltop
+TROVE|Valuable collection
+TYRO|Novice
+UKASE|Tsar's edict
+ULNA|Forearm bone
+UMBER|Brown earth pigment
+VAUNT|Boast about
+WAN|Pale and weary-looking
+YOKEL|Country bumpkin
+*ABSTEMIOUS|Sparing, especially with food and drink|An abstemious eater, he skipped dessert.
+*SUPERCILIOUS|Haughtily superior|She gave a supercilious glance.
+*INTRANSIGENT|Refusing to compromise|Both sides were intransigent.
+*OBSTREPEROUS|Noisy and difficult to control|The obstreperous crowd booed.
+*PHLEGMATIC|Calm and unexcitable|A phlegmatic goalie never panics.
+*SOPORIFIC|Causing sleepiness|The lecture was soporific.
+*PRESCIENT|Knowing about events beforehand|Her warning proved prescient.
+*APOCRYPHAL|Widely told but probably untrue|The story is apocryphal.
+*PERIPATETIC|Travelling from place to place|A peripatetic music teacher.
+*INCHOATE|Just begun; not fully formed|An inchoate plan.
+*LUGUBRIOUS|Mournful and gloomy|A lugubrious tune.
+*MENDACIOUS|Untruthful|A mendacious advertisement.
+*SALUBRIOUS|Health-giving; pleasant|A salubrious mountain climate.
+*TENDENTIOUS|Promoting a particular cause; biased|A tendentious editorial.
+*INVETERATE|Long-established and unlikely to change|An inveterate punster.
+*EXECRABLE|Extremely bad|The service was execrable.
+*INSIDIOUS|Harmful in a subtle, creeping way|An insidious rumour spread.
+*PROFLIGATE|Recklessly wasteful|Profligate spending.
+*REDOUBTABLE|Formidable|A redoubtable opponent.
+*VITRIOLIC|Bitterly harsh|A vitriolic review.
+*RECONDITE|Little known; obscure|A recondite subject.
+*ANODYNE|Inoffensive and bland|An anodyne press release.
+*APOTHEOSIS|The highest point; perfect example|The apotheosis of her career.
+*CHIMERICAL|Wildly imaginative; impossible|A chimerical scheme.
+*EGREGIOUS|Outstandingly bad|An egregious error.
+*FECKLESS|Lacking strength of character; irresponsible|A feckless manager.
+*HALCYON|Idyllically happy and peaceful|The halcyon days of summer.
+*IMPECUNIOUS|Having little or no money|An impecunious student.
+*INIMICAL|Harmful or hostile|Policies inimical to growth.
+*LEGERDEMAIN|Sleight of hand; trickery|Financial legerdemain.
+*OBLOQUY|Strong public criticism|He faced obloquy after the scandal.
+*PALIMPSEST|Something reused but bearing traces of its past|The old city is a palimpsest.
+*PERSPICACITY|Keen insight|Her perspicacity impressed the board.
+*QUOTIDIAN|Ordinary; everyday|Quotidian chores.
+
+</script>
+<script>
+/* WQ_GEN_START */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function parseWords(raw){
+ const B={};let cur=null;
+ raw.split('\n').forEach(line=>{line=line.trim();if(!line)return;
+  if(line[0]==='#'){cur=line.slice(1).trim();B[cur]={short:[],star:[]};return}
+  const star=line[0]==='*';const p=(star?line.slice(1):line).split('|');
+  const e={w:p[0].trim().toUpperCase(),c:(p[1]||'').trim(),s:(p[2]||'').trim(),star,lv:cur};
+  if(!/^[A-Z]{3,12}$/.test(e.w)||!e.c)return;
+  (star?B[cur].star:B[cur].short).push(e)});
+ return B;
+}
+const ORDER=['S','E','N','C','A1','A2','A3','A4','A5'];
+const LOWER={E:'S',N:'E',C:'N',A1:'N',A2:'A1',A3:'A2',A4:'A3',A5:'A4'};
+/* pools: main words for this level + dictionary allowed for incidental fill */
+function pools(B,L,custom){
+ if(L==='X'){const cw=custom||[];const dict=new Map();['S','E'].forEach(k=>[...B[k].short].forEach(e=>dict.set(e.w,e)));cw.forEach(e=>dict.set(e.w,e));
+  return{stars:cw.filter(e=>e.w.length>5),shorts:cw.filter(e=>e.w.length<=5).concat(shuffle(B.S.short.concat(B.E.short))),dict,mainSet:new Set(cw.map(e=>e.w))}}
+ const i=ORDER.indexOf(L),dict=new Map();
+ ORDER.slice(0,i+1).forEach(k=>{B[k].short.forEach(e=>{if(!dict.has(e.w))dict.set(e.w,e)});B[k].star.forEach(e=>{if(!dict.has(e.w))dict.set(e.w,e)})});
+ const lower=i>0?shuffle(ORDER.slice(Math.max(0,i-1),i).flatMap(k=>B[k].short)):[];
+ return{stars:B[L].star,shorts:shuffle(B[L].short.slice()).concat(lower),dict};
+}
+/* newspaper-style: words packed into an NxN grid, unused squares become black, every run of 2+ letters is a real word */
+function fillNews(N,cap,stars,shorts,dict,nStars){
+ const g=Array(N*N).fill(''),FA=new Uint8Array(N*N),FD=new Uint8Array(N*N),ents=[],used=new Set();
+ const at=(r,c)=>r>=0&&c>=0&&r<N&&c<N?g[r*N+c]:'';
+ function tryP(w,r,c,d){
+  const L=w.length,dr=d,dc=1-d;
+  if(r<0||c<0||r+dr*(L-1)>=N||c+dc*(L-1)>=N)return null;
+  if(at(r-dr,c-dc)||at(r+dr*L,c+dc*L))return null;
+  let x=0;const nw=[];
+  for(let i=0;i<L;i++){const k=(r+dr*i)*N+c+dc*i;if(g[k]){if(g[k]!==w[i]||(d?FD[k]:FA[k]))return null;x++}else nw.push(i)}
+  if(!nw.length)return null;
+  const ex=[],exw=new Set(),pd=1-d,pr=pd,pc=1-pd;
+  for(const i of nw){
+   const rr=r+dr*i,cc=c+dc*i;
+   let r0=rr,c0=cc;while(at(r0-pr,c0-pc)){r0-=pr;c0-=pc}
+   let r1=rr,c1=cc;while(at(r1+pr,c1+pc)){r1+=pr;c1+=pc}
+   if(r0===r1&&c0===c1)continue;
+   let s='';const cells=[];
+   for(let rq=r0,cq=c0;;rq+=pr,cq+=pc){const k=rq*N+cq;
+    if(rq===rr&&cq===cc)s+=w[i];else{if(pd?FD[k]:FA[k])return null;s+=g[k]}
+    cells.push(k);if(rq===r1&&cq===c1)break}
+   if(s.length<3||!dict.has(s)||used.has(s)||s===w||exw.has(s))return null;
+   exw.add(s);ex.push({w:s,r:r0,c:c0,d:pd,cells});x++;
+  }
+  return{x,ex,nw:nw.length};
+ }
+ function put(w,r,c,d,ex){
+  for(let i=0;i<w.length;i++){const k=(r+d*i)*N+c+(1-d)*i;g[k]=w[i];(d?FD:FA)[k]=1}
+  ents.push({w,r,c,d});used.add(w);
+  ex.forEach(e=>{e.cells.forEach(k=>(e.d?FD:FA)[k]=1);ents.push({w:e.w,r:e.r,c:e.c,d:e.d});used.add(e.w)});
+ }
+ function best(w,needCross){let b=null;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(let d=0;d<2;d++){
+   const o=tryP(w,r,c,d);if(!o||(needCross&&o.x<1))continue;
+   const sc=o.x*3+o.ex.length*2+Math.random()*1.5;if(!b||sc>b.sc)b={sc,r,c,d,ex:o.ex}}
+  return b}
+ const st=shuffle(stars.filter(s=>s.w.length<=N).slice());
+ if(st.length){const s0=st[0],L=s0.w.length,d=Math.random()<.5?0:1,off=Math.random()*(N-L+1)|0,line=(N>>1)-1+(Math.random()*2|0);
+  put(s0.w,d?off:line,d?line:off,d,[]);
+  let placed=1;for(const s of st.slice(1,12)){if(placed>=nStars)break;const b=best(s.w,true);if(b){put(s.w,b.r,b.c,b.d,b.ex);placed++}}
+ }else{const s0=shorts[0];put(s0.w,N>>1,(N-s0.w.length)>>1,0,[])}
+ const cand=shorts;
+ for(let pass=0;pass<3&&ents.length<cap;pass++){let pl=0;
+  for(const e of cand){if(ents.length>=cap)break;if(used.has(e.w))continue;const b=best(e.w,true);if(b){put(e.w,b.r,b.c,b.d,b.ex);pl++}}
+  if(!pl)break}
+ let white=0;g.forEach(x=>{if(x)white++});
+ return{N,ents,white};
+}
+/* scattered style: words cross freely, letters never touch side by side */
+function fillScat(N,count,stars,shorts){
+ const g=Array.from({length:N},()=>Array(N).fill(null)),placed=[];
+ const at=(r,c)=>r>=0&&c>=0&&r<N&&c<N?g[r][c]:null;
+ const put=e=>{for(let i=0;i<e.w.length;i++){const r=e.r+(e.d?i:0),c=e.c+(e.d?0:i);const cell=g[r][c]||(g[r][c]={ch:e.w[i],A:0,D:0});if(e.d)cell.D=1;else cell.A=1}placed.push(e)};
+ const fits=(w,r,c,d)=>{const dr=d?1:0,dc=d?0:1,L=w.length;
+  if(r<0||c<0||r+dr*(L-1)>=N||c+dc*(L-1)>=N)return -1;
+  if(at(r-dr,c-dc)||at(r+dr*L,c+dc*L))return -1;let x=0;
+  for(let i=0;i<L;i++){const rr=r+dr*i,cc=c+dc*i,cell=g[rr][cc];
+   if(cell){if(cell.ch!==w[i]||(d?cell.D:cell.A))return -1;x++}else if(at(rr+dc,cc+dr)||at(rr-dc,cc-dr))return -1}
+  return x};
+ const st=shuffle(stars.filter(s=>s.w.length<=N-1).slice()).slice(0,2);
+ const cand=st.concat(shuffle(shorts.slice(0,140)));
+ const f=cand[0];put({w:f.w,d:0,r:N>>1,c:(N-f.w.length)>>1});
+ for(const e of cand.slice(1)){if(placed.length>=count)break;if(placed.some(p=>p.w===e.w))continue;
+  let opts=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cell=g[r][c];if(!cell)continue;
+   for(let i=0;i<e.w.length;i++){if(e.w[i]!==cell.ch)continue;
+    for(const d of [0,1]){const sr=r-(d?i:0),sc=c-(d?0:i),x=fits(e.w,sr,sc,d);if(x>0)opts.push({x,r:sr,c:sc,d})}}}
+  if(opts.length){const mx=Math.max(...opts.map(o=>o.x));opts=opts.filter(o=>o.x===mx);const o=opts[Math.random()*opts.length|0];put({w:e.w,r:o.r,c:o.c,d:o.d})}}
+ let r0=N,c0=N,r1=0,c1=0;placed.forEach(p=>{const L=p.w.length;r0=Math.min(r0,p.r);c0=Math.min(c0,p.c);r1=Math.max(r1,p.r+(p.d?L-1:0));c1=Math.max(c1,p.c+(p.d?0:L-1))});
+ const sr=((N-(r1-r0+1))>>1)-r0,sc=((N-(c1-c0+1))>>1)-c0;
+ return{N,ents:placed.map(p=>({w:p.w,r:p.r+sr,c:p.c+sc,d:p.d}))};
+}
+
+</script>
+<script>
+/* ---- shared rules (identical in Code.gs and the preview) ---- */
+function applyAdmin_(d,o,mk){
+  var old=new Map(d.players.map(function(p){return[p.id,p]}));var out=[];
+  var themes=['bubblegum','sky','mint','peach','lavender'];
+  (o.players||[]).forEach(function(c){
+    var e=old.get(c.id);
+    if(e){
+      if(c.name&&String(c.name).trim())e.name=String(c.name).trim().slice(0,20);
+      if(c.level)e.level=String(c.level);
+      out.push(e);old.delete(c.id);
+    }else if(c.isNew&&c.name&&String(c.name).trim()){
+      out.push(mk(String(c.name).trim().slice(0,20),'kid',String(c.level||'S'),themes[out.length%5]));
+    }
+  });
+  old.forEach(function(p){if(p.kind==='adult')out.push(p);else if(d.pw)delete d.pw[p.id]});
+  d.players=out;
+  if(typeof o.custom==='string')d.custom=o.custom.slice(0,20000);
+}
+function mergeBackup_(d,b,mk){
+  var FIELDS=['xp','puzzles','clean','champ','newsDone','maxCombo','words','starred','days','badges','last','style','mode','level'];
+  (b.players||[]).forEach(function(bp){
+    if(!bp||!bp.name)return;
+    var e=d.players.filter(function(p){return p.id===bp.id})[0]||d.players.filter(function(p){return p.kind===bp.kind&&String(p.name).toLowerCase()===String(bp.name).toLowerCase()})[0];
+    if(!e){if(bp.kind==='adult')return;e=mk(String(bp.name).slice(0,20),'kid',bp.level||'S','mint');d.players.push(e)}
+    FIELDS.forEach(function(f){if(bp[f]!==undefined)e[f]=bp[f]});
+    if(e.level==='A')e.level='A1';
+    e.starred=e.starred||{};e.words=e.words||{};
+  });
+  if(typeof b.custom==='string'&&b.custom.trim())d.custom=b.custom;
+}
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=parseWords($('#words').textContent);
+const LV={S:{name:'Starter',grade:'Grades 1–2',n:10,m:1,news:14,scat:7,ns:1},E:{name:'Explorer',grade:'Grades 3–4',n:10,m:1.25,news:16,scat:8,ns:2},N:{name:'Navigator',grade:'Grades 5–6',n:10,m:1.5,news:18,scat:9,ns:2},C:{name:'Challenge',grade:'12×12 stretch',n:12,m:2,news:22,scat:11,ns:2},
+ A1:{name:'Easy',grade:'●○○○○',n:12,m:1.5,news:24,scat:11,ns:2},A2:{name:'Effort',grade:'●●○○○',n:12,m:1.75,news:24,scat:11,ns:2},A3:{name:'Challenge',grade:'●●●○○',n:12,m:2,news:26,scat:11,ns:3},A4:{name:'Tough',grade:'●●●●○',n:12,m:2.25,news:26,scat:11,ns:3},A5:{name:'Nut-cracker',grade:'●●●●●',n:12,m:2.5,news:26,scat:11,ns:3},
+ X:{name:'Custom',grade:'Parent list',n:12,m:1.5,news:20,scat:10,ns:3}};
+const KIDL=['S','E','N','C'],ADL=['A1','A2','A3','A4','A5'];
+const THEMES={bubblegum:['Bubblegum','#ffe6f0','#ff9ec7','#6b3a5e'],mint:['Mint','#d9f4e8','#7fdcb6','#2f5c4e'],lavender:['Lavender','#e9e2ff','#b7a4ff','#463b7a'],peach:['Peach','#ffe6d3','#ffb98a','#7a4a33'],sky:['Sky','#dcecff','#8fc4ff','#2e4c75']};
+const FONTS={rounded:['Rounded',"'Baloo 2',sans-serif"],hand:['Handwritten',"'Patrick Hand',cursive"],comic:['Comic',"'Comic Neue','Comic Sans MS',cursive"],classic:['Newspaper',"'Libre Franklin',Arial,sans-serif"]};
+const SIZES={s:'Small',m:'Medium',l:'Large'};
+const RANKS=[[0,'Word Sprout'],[150,'Word Explorer'],[400,'Word Adventurer'],[800,'Word Wizard'],[1500,'Word Legend'],[3000,'Word Grandmaster']];
+const BADGES=[
+ ['first','First puzzle','Finish your first crossword',p=>p.puzzles>=1],
+ ['five','High five','Finish 5 crosswords',p=>p.puzzles>=5],
+ ['twenty','Puzzle pro','Finish 20 crosswords',p=>p.puzzles>=20],
+ ['news','Newsroom','Finish a Newspaper-style puzzle',p=>(p.newsDone||0)>=1],
+ ['clean','No peeking','Finish a puzzle with no hints',p=>p.clean>=1],
+ ['clean5','Sharp mind','Finish 5 puzzles with no hints',p=>p.clean>=5],
+ ['combo','Combo master','Solve 5 words in a row without hints',p=>(p.maxCombo||0)>=5],
+ ['star10','Star collector','Learn 10 bonus ★ words',p=>Object.values(p.words).filter(r=>r.star).length>=10],
+ ['w50','Word collector','Learn 50 words',p=>Object.keys(p.words).length>=50],
+ ['w200','Walking dictionary','Learn 200 words',p=>Object.keys(p.words).length>=200],
+ ['s3','On a roll','Play 3 days in a row',p=>streak(p)>=3],
+ ['s7','Week warrior','Play 7 days in a row',p=>streak(p)>=7],
+ ['champ','Champion','Finish a Challenge puzzle',p=>(p.champ||0)>=1]];
+const AVC=['#ff7eb3','#4d9cf0','#3fbf8f','#8b73f0','#ff935c','#e0a800'];
+const dayKey=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+function streak(p){const s=new Set(p.days||[]),d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+const ALL=new Map();ORDER.forEach(k=>B[k].short.concat(B[k].star).forEach(e=>{if(!ALL.has(e.w))ALL.set(e.w,e)}));
+
+/* ---------- backend: Google Apps Script when live, this browser when previewing ---------- */
+const GAS=typeof google!=='undefined'&&!!(google.script&&google.script.run);
+const API_URL=String((window.WQ_CONFIG&&window.WQ_CONFIG.apiUrl)||'').trim();
+const REMOTE=!GAS&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
+const LIVE=GAS||REMOTE;
+const MOCK=(()=>{const K='wq-mock';
+ const mk=(name,kind,level,theme)=>({id:Math.random().toString(36).slice(2,10),name,kind,level,mode:'news',style:{theme,font:'rounded',size:'m',kb:false,sound:true},xp:0,puzzles:0,clean:0,champ:0,newsDone:0,maxCombo:0,words:{},starred:{},days:[],badges:[],last:''});
+ const ld=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.players))return d}catch(e){}return{players:[mk('Ananya','kid','S','bubblegum'),mk('Angad','kid','E','sky'),mk('Aarush','kid','E','mint'),mk('Dad','adult','A1','lavender')],custom:'',pw:{}}};
+ let d=ld();const sv=()=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+ const cp=o=>JSON.parse(JSON.stringify(o));
+ const pay=(id,t)=>{const p=d.players.find(x=>x.id===id);if(!p)throw new Error('SESSION_EXPIRED');const admin=p.kind==='adult';return cp({token:t,me:id,admin,players:admin?d.players:[p],custom:d.custom||''})};
+ const run=f=>new Promise((res,rej)=>setTimeout(()=>{try{res(f())}catch(e){rej(e)}},60));
+ const sid=t=>String(t||'').slice(5);
+ return{
+  getPlayers:()=>run(()=>d.players.map(p=>({id:p.id,name:p.name,kind:p.kind,level:p.level,xp:p.xp||0,hasPw:true}))),
+  login:(id,pw)=>run(()=>pay(id,'mock:'+id)),
+  resume:t=>run(()=>pay(sid(t),t)),
+  savePlayer:(t,pl)=>run(()=>{const i=d.players.findIndex(p=>p.id===pl.id);if(i<0)throw new Error('Player not found.');d.players[i]=Object.assign({},pl,{id:d.players[i].id,kind:d.players[i].kind});sv();return true}),
+  adminSave:(t,o)=>run(()=>{applyAdmin_(d,o,mk);sv();return pay(sid(t),t)}),
+  resetPlayer:(t,id)=>run(()=>{const i=d.players.findIndex(p=>p.id===id);if(i>=0){const p=d.players[i],q=mk(p.name,p.kind,p.level,p.style.theme);q.id=p.id;q.style=p.style;d.players[i]=q;sv()}return pay(sid(t),t)}),
+  setPassword:(t,id,pw)=>run(()=>{if(String(pw||'').length<3)throw new Error('Use at least 3 characters.');return true}),
+  restoreAll:(t,json)=>run(()=>{mergeBackup_(d,JSON.parse(json),mk);sv();return pay(sid(t),t)})}})();
+const api=(fn,...a)=>GAS?new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a))
+ :REMOTE?fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a}),credentials:'omit',redirect:'follow'})
+   .then(r=>{if(!r.ok)throw new Error('The app server answered '+r.status+'.');return r.json()},()=>{throw new Error('Could not reach the app server. Check the internet connection.')})
+   .then(o=>{if(!o||!o.ok)throw new Error((o&&o.error)||'Something went wrong.');return o.result})
+ :MOCK[fn](...a);
+const errText=e=>String((e&&e.message)||e||'Something went wrong').replace(/^(Exception|Error):\s*/,'');
+
+/* ---------- state ---------- */
+let store={players:[],custom:'',cur:-1},SESSION=null,ADMIN=false;
+const P=()=>store.players[store.cur]||null;
+const DEF=()=>({mode:'news',style:{theme:'mint',font:'rounded',size:'m',kb:false,sound:true},xp:0,puzzles:0,clean:0,champ:0,newsDone:0,maxCombo:0,words:{},starred:{},days:[],badges:[],last:''});
+function norm(p){const q=Object.assign(DEF(),p);q.style=Object.assign(DEF().style,p.style||{});q.words=q.words||{};q.starred=q.starred||{};q.days=q.days||[];q.badges=q.badges||[];if(q.level==='A')q.level='A1';return q}
+const remembered=()=>{try{return JSON.parse(localStorage.getItem('wq-sess')||'{}')}catch(e){return{}}};
+const remember=(id,t)=>{try{const m=remembered();if(t)m[id]=t;else delete m[id];localStorage.setItem('wq-sess',JSON.stringify(m))}catch(e){}};
+function applyPayload(r){SESSION=r.token;ADMIN=!!r.admin;store.players=(r.players||[]).map(norm);store.custom=r.custom||'';store.cur=store.players.findIndex(p=>p.id===r.me);if(!ADMIN)remember(r.me,r.token)}
+function stat(t){$('#saveStat').textContent=t}
+function onErr(e){const m=errText(e);if(m.includes('SESSION_EXPIRED')){toast('<b>Please sign in again.</b>');SESSION=null;whoUI();return}stat('Not saved');toast('<b>Could not save.</b> '+esc(m))}
+let saveT=null;
+function save(){if(!SESSION||!P())return;stat('Saving…');clearTimeout(saveT);saveT=setTimeout(flush,700)}
+function flush(){clearTimeout(saveT);const was=saveT;saveT=null;const p=P();if(!was||!p||!SESSION)return Promise.resolve();
+ return api('savePlayer',SESSION,JSON.parse(JSON.stringify(p))).then(()=>stat(LIVE?'Saved to Drive ✓':'Preview: saved in this browser')).catch(onErr)}
+function adminSave(){stat('Saving…');return flush().then(()=>api('adminSave',SESSION,{players:store.players.map(p=>({id:p.id,name:p.name,level:p.level,isNew:!!p.isNew})),custom:store.custom}))
+ .then(r=>{applyPayload(r);stat('Saved ✓');parentRender();renderToolbar();header()}).catch(onErr)}
+function customWords(){const seen=new Set();return(store.custom||'').split('\n').map(l=>{const p=l.split(/\s+[-–:]\s+|\s*\|\s*/);return{w:(p[0]||'').toUpperCase().replace(/[^A-Z]/g,''),c:(p[1]||'').trim(),s:(p[2]||'').trim(),star:true,lv:'X'}}).filter(x=>x.w.length>=3&&x.w.length<=12&&x.c&&!seen.has(x.w)&&seen.add(x.w))}
+
+/* ---------- puzzle making ---------- */
+let G=null;
+function makePuzzle(L,mode){
+ const cfg=LV[L],N=cfg.n,p=P();let stars,own,lower,dict;
+ if(L==='X'){const cw=customWords();dict=new Map();B.S.short.concat(B.E.short).forEach(e=>dict.set(e.w,e));cw.forEach(e=>dict.set(e.w,e));stars=cw;own=[];lower=B.S.short.concat(B.E.short)}
+ else{const o=pools(B,L);dict=o.dict;stars=B[L].star;own=B[L].short;lower=LOWER[L]?B[LOWER[L]].short:[]}
+ const unseen=stars.filter(e=>!p.words[e.w]),seen=stars.filter(e=>p.words[e.w]);
+ const starPool=()=>shuffle(unseen.slice()).concat(shuffle(seen.slice()));
+ let best=null;const t0=performance.now();
+ for(let a=0;a<60&&performance.now()-t0<(mode==='news'?600:250);a++){
+  const sp=starPool();
+  if(mode==='news'){
+   const sh=L==='X'?shuffle(lower.slice()):shuffle(own.slice()).concat(shuffle(lower.slice()));
+   const r=fillNews(N,cfg.news,L==='X'?sp.filter(e=>e.w.length<=N):sp,L==='X'?sp.filter(e=>e.w.length<=5).concat(sh):sh,dict,L==='X'?Math.min(6,sp.length):cfg.ns);
+   const sc=r.white+r.ents.length*2;if(!best||sc>best.sc)best={...r,sc,dict};
+  }else{
+   const sh=L==='X'?sp.slice(2).concat(shuffle(lower.slice())):shuffle(own.slice()).concat(shuffle(lower.slice(0,60)));
+   const r=fillScat(N,cfg.scat,sp,sh);const sc=r.ents.length*10+Math.random();if(!best||sc>best.sc)best={...r,sc,dict};
+  }
+ }
+ return build(N,best.ents,best.dict,mode,L);
+}
+function build(N,raw,dict,mode,L){
+ const sol=Array(N*N).fill('');
+ const ents=raw.map(e=>{const cells=[];for(let i=0;i<e.w.length;i++){const k=(e.r+e.d*i)*N+e.c+(1-e.d)*i;sol[k]=e.w[i];cells.push(k)}const info=dict.get(e.w)||ALL.get(e.w)||{c:'',s:''};return{w:e.w,r:e.r,c:e.c,d:e.d,cells,clue:info.c,sent:info.s,star:!!info.star,lvl:info.lv||L}});
+ const nums={};let n=0;
+ for(let k=0;k<N*N;k++){const st=ents.filter(e=>e.cells[0]===k);if(st.length){n++;nums[k]=n;st.forEach(e=>e.n=n)}}
+ ents.sort((a,b)=>a.d-b.d||a.n-b.n);ents.forEach((e,i)=>Object.assign(e,{id:i,solved:false,hint:0,shown:false}));
+ const starCells=new Set();ents.forEach(e=>{if(e.star)starCells.add(e.cells[0])});
+ return{N,sol,ents,nums,starCells,mode,L,fill:Array(N*N).fill(''),rev:Array(N*N).fill(false),bad:new Set(),score:0,combo:0,hints:0,done:false};
+}
+function newPuzzle(){
+ const p=P();if(!p)return;let L=p.level;if(!LV[L]||(L==='X'&&customWords().length<6)||(p.kind==='adult'?KIDL:ADL).includes(L))L=p.level=p.kind==='adult'?'A1':'E';
+ G=makePuzzle(L,p.mode);G.sel=G.ents[0].cells[0];G.dir=G.ents[0].d;
+ const b=$('#board');b.className='board '+G.mode;b.style.setProperty('--n',G.N);b.style.gridTemplateColumns=`repeat(${G.N},minmax(0,1fr))`;
+ renderToolbar();paint();
+}
+
+/* ---------- play ---------- */
+const entAt=(k,d)=>G.ents.find(e=>e.d===d&&e.cells.includes(k));
+const cur=()=>entAt(G.sel,G.dir)||entAt(G.sel,1-G.dir);
+const locked=k=>G.ents.some(e=>e.solved&&e.cells.includes(k));
+function paint(){
+ if(!G||!P())return;const e=cur(),act=new Set(e?e.cells:[]);let h='';
+ for(let k=0;k<G.N*G.N;k++){
+  if(!G.sol[k]){h+=`<div class="${G.mode==='news'?'blk':'void'}"></div>`;continue}
+  const cls=['cell',locked(k)?'ok':'',act.has(k)?'word':'',k===G.sel?'sel':'',G.rev[k]?'rev':'',G.bad.has(k)?'bad':''].join(' ');
+  h+=`<div class="${cls}" data-k="${k}">${G.nums[k]?`<span class="n">${G.nums[k]}</span>`:''}${G.starCells.has(k)?'<span class="st">★</span>':''}<b>${G.fill[k]}</b></div>`;
+ }
+ $('#board').innerHTML=h;
+ const x=e?entAt(G.sel,1-e.d):null;
+ if(e){const st=!!P().starred[e.w],sb=$('#starC');sb.classList.toggle('on',st);sb.setAttribute('aria-pressed',st);$('#starPath').setAttribute('fill',st?'currentColor':'none');
+  $('#clueMeta').textContent=`${e.n} ${e.d?'Down':'Across'} · ${e.w.length} letters${e.star?' · ★ bonus word, double points':''}${e.solved?' · solved!':''}`;$('#clueText').textContent=e.clue}
+ for(const d of [0,1]){const ol=$(d?'#down':'#across');
+  ol.innerHTML=G.ents.filter(q=>q.d===d).map(q=>`<li class="${q===e?'on':''} ${q===x?'cross':''} ${q.solved?'done':''}"><button data-e="${q.id}"><span class="num">${q.n}</span><span class="t">${P().starred[q.w]?'<span class="mine" title="My star">★</span>':''}${q.star?'<span class="star">★ </span>':''}${esc(q.clue)} <span class="len">(${q.w.length})</span></span></button></li>`).join('');
+  const on=ol.querySelector('li.on,li.cross');if(on)on.scrollIntoView({block:'nearest'})}
+ if(G.wrongE){G.wrongE.cells.forEach(c=>{const el=document.querySelector(`[data-k="${c}"]`);if(el)el.classList.add('shake')});G.wrongE=null}
+ header();
+}
+function header(){
+ const p=P();if(!p)return;const i=RANKS.findLastIndex(r=>p.xp>=r[0]),[lo,name]=RANKS[i],nx=RANKS[i+1];
+ $('#xp').textContent=p.xp;$('#rankName').textContent=name;
+ $('#rankBar').style.width=(nx?Math.min(100,(p.xp-lo)/(nx[0]-lo)*100):100)+'%';
+ $('#rankNext').textContent=nx?`${nx[0]-p.xp} points to ${nx[1]}`:'Top rank reached!';
+ $('#pz').textContent=G?G.score:0;$('#combo').textContent=G&&G.combo>1?'×'+G.combo:'–';$('#streak').textContent=streak(p);
+ $('#meName').textContent=p.name;const av=$('#meAv');av.textContent=p.name[0]||'?';av.style.background=AVC[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%AVC.length];
+}
+function goEnt(e){G.dir=e.d;const k=e.cells.find(c=>!G.fill[c]);G.sel=k===undefined?e.cells[0]:k;paint()}
+function nextEnt(step=1){const L=G.ents,i=L.indexOf(cur());for(let j=1;j<=L.length;j++){const q=L[((i+step*j)%L.length+L.length)%L.length];if(!q.solved){goEnt(q);return}}paint()}
+function checkAt(k){for(const e of G.ents){if(e.solved||!e.cells.includes(k))continue;
+ if(e.cells.every(c=>G.fill[c]===G.sol[c]))solve(e);else if(e.cells.every(c=>G.fill[c])&&e.d===G.dir)G.wrongE=e}}
+function after(){const e=cur();if(G.done)paint();else if(e&&e.solved)nextEnt();else paint()}
+function type(ch){if(!G||G.done)return;const e=cur();if(!e)return;G.dir=e.d;const k=G.sel;
+ if(!locked(k)){G.fill[k]=ch;G.rev[k]=false;G.bad.delete(k)}
+ checkAt(k);
+ if(!e.solved){const i=e.cells.indexOf(k),nx=e.cells.slice(i+1).find(c=>!locked(c)&&!G.fill[c])??e.cells.slice(i+1).find(c=>!locked(c));if(nx!==undefined)G.sel=nx}
+ after()}
+function back(){if(!G||G.done)return;const e=cur();if(!e)return;const k=G.sel;
+ if(G.fill[k]&&!locked(k)){G.fill[k]='';G.rev[k]=false}
+ else{const i=e.cells.indexOf(k);for(let j=i-1;j>=0;j--){const c=e.cells[j];if(!locked(c)){G.sel=c;G.fill[c]='';G.rev[c]=false;break}}}
+ paint()}
+function move(key){const d=key==='ArrowUp'||key==='ArrowDown'?1:0;
+ if(G.dir!==d&&entAt(G.sel,d)){G.dir=d;paint();return}
+ const N=G.N,dr={ArrowUp:-1,ArrowDown:1}[key]||0,dc={ArrowLeft:-1,ArrowRight:1}[key]||0;let r=(G.sel/N|0)+dr,c=G.sel%N+dc;
+ while(r>=0&&c>=0&&r<N&&c<N){const k=r*N+c;if(G.sol[k]){G.sel=k;if(!entAt(k,G.dir))G.dir=1-G.dir;break}r+=dr;c+=dc}
+ paint()}
+function solve(e){
+ e.solved=true;const p=P(),m=LV[G.L].m;let pts=0,bonus=0;
+ if(!e.shown){pts=Math.round((5+2*e.w.length)*m*(e.star?2:1));if(e.hint)pts=Math.round(pts/2)}
+ if(e.hint||e.shown)G.combo=0;else{G.combo++;bonus=G.combo>1?Math.min(20,5*(G.combo-1)):0}
+ p.maxCombo=Math.max(p.maxCombo||0,G.combo);G.score+=pts+bonus;p.xp+=pts+bonus;
+ const rec=p.words[e.w]||{n:0,lv:e.lvl,c:e.clue,s:e.sent,star:e.star};rec.n++;delete p.words[e.w];p.words[e.w]=rec;
+ toast(`<b>${esc(e.w)}</b> ${e.shown?'shown, 0 points':'+'+pts+(bonus?` · combo +${bonus}`:'')}${e.star?' ★':''}<div>${esc(e.sent||e.clue)}</div>`);
+ if(p.style.sound)say(e.w.toLowerCase()+'. '+(e.sent||e.clue.replace(/_+/g,'blank')));
+ if(G.ents.every(q=>q.solved)){G.done=true;setTimeout(finish,1100)}
+ p.last=dayKey(new Date());save();
+}
+function hintLetter(){if(!G||G.done)return;const e=cur();if(!e||e.solved)return;
+ const k=e.cells.find(c=>G.fill[c]!==G.sol[c]);if(k===undefined)return;
+ G.fill[k]=G.sol[k];G.rev[k]=true;G.bad.delete(k);G.hints++;G.combo=0;
+ G.ents.forEach(q=>{if(!q.solved&&q.cells.includes(k))q.hint++});G.sel=k;checkAt(k);after()}
+function showWord(){if(!G||G.done)return;const e=cur();if(!e||e.solved)return;e.shown=true;G.hints++;
+ e.cells.forEach(c=>{if(G.fill[c]!==G.sol[c]){G.fill[c]=G.sol[c];G.rev[c]=true;G.bad.delete(c);G.ents.forEach(q=>{if(q!==e&&!q.solved&&q.cells.includes(c))q.hint++})}});
+ e.cells.forEach(c=>checkAt(c));after()}
+function check(){if(!G)return;G.bad=new Set();G.fill.forEach((f,k)=>{if(f&&f!==G.sol[k])G.bad.add(k)});paint();
+ toast(G.bad.size?`<b>${G.bad.size}</b> letter${G.bad.size>1?'s':''} to fix, shown in red.`:'<b>Looking good!</b> No wrong letters so far.')}
+function clearWord(){if(!G||G.done)return;const e=cur();if(!e)return;e.cells.forEach(c=>{if(!locked(c)){G.fill[c]='';G.rev[c]=false;G.bad.delete(c)}});goEnt(e)}
+function finish(){
+ const p=P(),m=LV[G.L].m,done=Math.round(25*m),clean=G.hints?0:Math.round(20*m);
+ p.xp+=done+clean;G.score+=done+clean;p.puzzles++;if(!G.hints)p.clean++;if(G.L==='C')p.champ=(p.champ||0)+1;if(G.mode==='news')p.newsDone=(p.newsDone||0)+1;
+ const t=dayKey(new Date());if(!p.days.includes(t))p.days.push(t);p.days=p.days.slice(-120);p.last=t;
+ const nb=BADGES.filter(b=>!p.badges.includes(b[0])&&b[3](p));nb.forEach(b=>p.badges.push(b[0]));
+ save();header();
+ $('#mScore').textContent=G.score;
+ $('#mList').innerHTML=`<dt>Words solved</dt><dd>${G.ents.length}</dd><dt>Bonus ★ words</dt><dd>${G.ents.filter(e=>e.star).length}</dd><dt>Finish bonus</dt><dd>+${done}</dd><dt>No-hint bonus</dt><dd>${clean?'+'+clean:G.hints+' hint'+(G.hints>1?'s':'')+' used'}</dd><dt>Day streak</dt><dd>${streak(p)}</dd><dt>Total points</dt><dd>${p.xp}</dd>`;
+ $('#mBadges').innerHTML=nb.map(b=>`<div class="badge card" style="margin-bottom:8px">${medal()}<div><h3>New badge: ${b[1]}</h3>${b[2]}</div></div>`).join('');
+ $('#doneOv').hidden=false;confetti();
+}
+const medal=()=>`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 2h9l5 17h-9zM39 2h-9l-5 17h9z" fill="var(--pop)"/><circle cx="28" cy="35" r="19" fill="#ffd96b"/><circle cx="28" cy="35" r="14.5" fill="none" stroke="#d9a400" stroke-width="2"/><path d="M28 25l3 6.4 7 .8-5.2 4.8 1.4 6.9L28 40.5l-6.2 3.4 1.4-6.9-5.2-4.8 7-.8z" fill="#fff"/></svg>`;
+
+/* ---------- toolbar, style ---------- */
+function renderToolbar(){const p=P();if(!p)return;const n=customWords().length;
+ $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===p.mode));
+ const keys=(p.kind==='adult'?ADL:KIDL).concat(n>=6?['X']:[]);
+ $('#levels').innerHTML=keys.map(l=>`<button data-l="${l}" aria-pressed="${p.level===l}">${LV[l].name}<small>${LV[l].grade}</small></button>`).join('');}
+function applyStyle(){const p=P();if(!p)return;const r=document.documentElement;r.dataset.theme=p.style.theme;r.dataset.font=p.style.font;r.dataset.size=p.style.size;$('#kb').hidden=!p.style.kb}
+function styleUI(){const s=P().style;
+ $('#swTheme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button data-th="${k}" aria-pressed="${s.theme===k}" style="background:${v[1]}"><span class="dots"><i style="background:${v[2]}"></i><i style="background:${v[3]}"></i><i style="background:#fff0b3"></i></span>${v[0]}</button>`).join('');
+ $('#swFont').innerHTML=Object.entries(FONTS).map(([k,v])=>`<button class="fontbtn" data-fo="${k}" aria-pressed="${s.font===k}" style="background:var(--panel)"><span style="font-family:${v[1]}">Aa Bb</span>${v[0]}</button>`).join('');
+ $('#swSize').innerHTML=Object.entries(SIZES).map(([k,v],i)=>`<button data-sz="${k}" aria-pressed="${s.size===k}" style="background:var(--panel)"><span style="font-size:${[18,24,32][i]}px;font-family:var(--fh)">A</span>${v}</button>`).join('');
+ $('#optKb').checked=s.kb;$('#optSnd').checked=s.sound}
+
+/* ---------- sign-in ---------- */
+let PUBLIC=[],pending=null;
+function whoUI(msg){$('#pinBox').hidden=true;$('#whoMsg').textContent=msg||(LIVE?'':API_URL?'Setup needed: the link in config.js should be your Apps Script web app link ending in /exec. Until then this is preview mode.':'Preview mode: any password works here, and progress stays in this browser.');
+ $('#whoList').innerHTML='<p class="lead">Loading players…</p>';$('#whoOv').hidden=false;
+ api('getPlayers').then(list=>{PUBLIC=list;$('#whoList').innerHTML=list.map((p,i)=>`<button data-pl="${esc(p.id)}"><span class="av" style="background:${AVC[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%AVC.length]}">${esc((p.name||'?')[0])}</span>${esc(p.name)}<small>${p.kind==='adult'?'Grown-up':(LV[p.level]?LV[p.level].name:'')+' · '+p.xp+' pts'}</small></button>`).join('')})
+ .catch(e=>{$('#whoList').innerHTML=`<p class="err">Could not reach Word Quest: ${esc(errText(e))}</p>`})}
+function choose(id){const p=PUBLIC.find(x=>x.id===id);if(!p)return;pending=id;
+ const t=p.kind==='adult'?null:remembered()[id];
+ const ask=()=>{$('#pinBox').hidden=false;$('#pinErr').textContent=p.kind!=='adult'&&!p.hasPw?'Dad needs to set your password first.':'';$('#pinIn').value='';$('#pinLbl').textContent=p.kind==='adult'?'Master password':`${p.name}'s password`;$('#pinIn').focus()};
+ if(t){$('#whoMsg').textContent='Signing in…';api('resume',t).then(r=>{if(r.me!==id)throw 0;applyPayload(r);enter()}).catch(()=>{remember(id,null);$('#whoMsg').textContent='';ask()})}else ask()}
+function pinGo(){const pw=$('#pinIn').value;if(!pw||!pending)return;const b=$('#pinGo');b.disabled=true;$('#pinErr').textContent='Checking…';
+ api('login',pending,pw).then(r=>{applyPayload(r);enter()}).catch(e=>{$('#pinErr').textContent=errText(e);$('#pinIn').value='';$('#pinIn').focus()}).finally(()=>{b.disabled=false})}
+function enter(){$('#whoOv').hidden=true;$('#pinErr').textContent='';stat(LIVE?'Signed in':'Preview mode');applyStyle();show('play');newPuzzle()}
+function signOut(){return flush().then(()=>{SESSION=null;ADMIN=false;G=null;whoUI()})}
+
+/* ---------- word book, badges ---------- */
+let bookF='all';
+function bookRecs(p){const m=new Map();Object.entries(p.words).reverse().forEach(([w,r])=>m.set(w,r));Object.entries(p.starred).reverse().forEach(([w,r])=>{if(!m.has(w))m.set(w,{n:0,lv:r.lv,c:r.c,s:r.s,star:r.star})});return[...m.entries()]}
+function book(){const p=P();if(!p)return;const q=$('#bookQ').value.trim().toUpperCase(),all=bookRecs(p),solved=all.filter(([,r])=>r.n>0);
+ $$('#bookF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===bookF));
+ const list=all.filter(([w,r])=>w.includes(q)&&(bookF==='all'?r.n>0||p.starred[w]:bookF==='bonus'?r.star:!!p.starred[w]));
+ $('#bookLead').textContent=`${p.name} has learned ${solved.length} word${solved.length===1?'':'s'}, including ${solved.filter(([,r])=>r.star).length} bonus words, and starred ${Object.keys(p.starred).length}.`;
+ $('#cards').innerHTML=list.length?list.map(([w,r])=>{const mine=!!p.starred[w];return`<div class="card"><div class="hd"><h3>${r.star?'<span style="color:var(--pop)">★</span> ':''}${esc(w.toLowerCase())}</h3><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="icon ${mine?'on':'ghost'}" data-tog="${esc(w)}" aria-pressed="${mine}" aria-label="${mine?'Remove from':'Add to'} My stars"><svg viewBox="0 0 24 24" fill="${mine?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button><button class="icon" data-say="${esc(w.toLowerCase()+'. '+(r.c||'').replace(/_+/g,'blank')+'. '+(r.s||''))}" aria-label="Hear ${esc(w)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div></div><span class="tag">${mine?'<span class="mine">★</span>':''}${LV[r.lv]?LV[r.lv].name:''}${r.n?' · solved '+r.n+'×':' · not solved yet'}</span><p>${esc(r.c||'')}</p>${r.s?`<p><i>${esc(r.s)}</i></p>`:''}</div>`}).join(''):`<p class="empty">${bookF==='mine'?'No starred words yet. While playing, tap the star button next to a clue to save a word here.':all.length?'No words match.':'Solve a crossword and every word lands here with its meaning.'}</p>`}
+function toggleStar(w,info){const p=P();if(p.starred[w])delete p.starred[w];else p.starred[w]={c:info.c||'',s:info.s||'',lv:info.lv,star:!!info.star};save()}
+function badges(){const p=P();if(!p)return;const got=BADGES.filter(b=>p.badges.includes(b[0])).length;$('#badgeLead').textContent=`${p.name} has ${got} of ${BADGES.length} badges.`;
+ $('#badges').innerHTML=BADGES.map(b=>`<div class="card badge ${p.badges.includes(b[0])?'':'off'}">${medal()}<div><h3>${b[1]}</h3>${b[2]}</div></div>`).join('')}
+
+/* ---------- parent corner ---------- */
+const lvOpts=(sel,adult)=>(adult?ADL:KIDL).map(l=>`<option value="${l}" ${sel===l?'selected':''}>${LV[l].name} (${LV[l].grade})</option>`).join('');
+function parentRender(){$('#parentLocked').hidden=ADMIN;$('#parentBody').hidden=!ADMIN;if(!ADMIN)return;
+ $('#famTable').innerHTML=`<tr><th>Name</th><th>Level</th><th>Points</th><th>Puzzles</th><th>Words</th><th>Bonus words</th><th>My stars</th><th>Streak</th><th>Last played</th><th></th></tr>`+store.players.map((p,i)=>`<tr><td><input data-name="${i}" value="${esc(p.name)}" maxlength="20" aria-label="Name" style="width:9em"></td><td><select data-lv="${i}" aria-label="Level">${lvOpts(p.level,p.kind==='adult')}</select></td><td class="num">${p.xp}</td><td class="num">${p.puzzles}</td><td class="num">${Object.keys(p.words).length}</td><td class="num">${Object.values(p.words).filter(r=>r.star).length}</td><td class="num">${Object.keys(p.starred||{}).length}</td><td class="num">${streak(p)}</td><td>${esc(p.last||'–')}</td><td><div class="row"><button class="btn" data-reset="${i}">Reset</button>${p.kind==='kid'?`<button class="btn" data-del="${i}">Remove</button>`:''}</div></td></tr>`).join('');
+ $('#pwRows').innerHTML=store.players.filter(p=>p.kind==='kid').map(p=>`<div class="row"><b style="min-width:7em">${esc(p.name)}</b><input type="text" data-pwin="${esc(p.id)}" placeholder="New password" autocomplete="off" aria-label="New password for ${esc(p.name)}"><button class="btn" data-setpw="${esc(p.id)}">Set password</button></div>`).join('');
+ $('#newLv').innerHTML=lvOpts('S',false);$('#custom').value=store.custom||'';const n=customWords().length;const lines=(store.custom||'').split('\n').filter(l=>l.trim()).length;
+ $('#customMsg').textContent=`${n} custom word${n===1?'':'s'} ready`+(n<6?' (6 needed)':'')+(lines>n?` · ${lines-n} skipped (need a clue, 3–12 letters)`:'')}
+function parent(){parentRender();if(!ADMIN)return;stat('Refreshing…');flush().then(()=>api('resume',SESSION)).then(r=>{applyPayload(r);parentRender();stat('Up to date')}).catch(onErr)}
+function show(v){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ if(v==='book')book();if(v==='badges')badges();if(v==='parent')parent();if(v==='play')paint()}
+const backupCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:3,players:store.players,custom:store.custom}))));
+function restore(txt){let obj;try{const t=txt.trim();obj=JSON.parse(t.startsWith('{')?t:decodeURIComponent(escape(atob(t))));if(!Array.isArray(obj.players))throw 0}catch(e){$('#bkMsg').textContent='That backup could not be read.';return}
+ $('#bkMsg').textContent='Restoring…';flush().then(()=>api('restoreAll',SESSION,JSON.stringify(obj))).then(r=>{applyPayload(r);applyStyle();parentRender();renderToolbar();$('#bkMsg').textContent='Restored! Kids keep their passwords; any new child needs one set below.'}).catch(e=>{$('#bkMsg').textContent=errText(e)})}
+
+/* ---------- effects ---------- */
+let tt;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3600)}
+function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.lang='en-CA';s.speak(u)}catch(e){}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cs=getComputedStyle(document.documentElement),cols=['--pop','--sel','--word','--blk'].map(v=>cs.getPropertyValue(v).trim()).concat(['#ffffff']);
+ const ps=Array.from({length:150},()=>({x:W/2,y:H*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,s:6+Math.random()*7,r:Math.random()*6,c:cols[Math.random()*cols.length|0]}));
+ let t=0;const step=()=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.38;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<120)requestAnimationFrame(step);else x.clearRect(0,0,W,H)};step()}
+
+/* ---------- events ---------- */
+$('#kb').innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((r,i)=>`<div>${[...r].map(ch=>`<button data-ch="${ch}">${ch}</button>`).join('')}${i===2?'<button class="wide" data-ch="BK">Delete</button>':''}</div>`).join('');
+$('#kb').addEventListener('mousedown',e=>e.preventDefault());
+$('#kb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.dataset.ch==='BK'?back():type(b.dataset.ch)});
+$('#board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c||!G)return;const k=+c.dataset.k;if(k===G.sel&&entAt(k,1-G.dir))G.dir=1-G.dir;else{G.sel=k;if(!entAt(k,G.dir))G.dir=1-G.dir}paint()});
+$('.cluecols').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)goEnt(G.ents[+b.dataset.e])});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;P().mode=b.dataset.m;save();newPuzzle()});
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;P().level=b.dataset.l;save();newPuzzle()});
+$('#newBtn').onclick=newPuzzle;$('#prevC').onclick=()=>nextEnt(-1);$('#nextC').onclick=()=>nextEnt(1);
+$('#sayC').onclick=()=>say($('#clueText').textContent.replace(/_+/g,'blank'));
+$('#starC').onclick=()=>{if(!G)return;const e=cur();if(!e)return;const was=!!P().starred[e.w];toggleStar(e.w,{c:e.clue,s:e.sent,lv:e.lvl,star:e.star});paint();toast(was?'Removed from <b>My stars</b>.':'Saved to <b>My stars</b> in your word book.')};
+$('#hintL').onclick=hintLetter;$('#hintW').onclick=showWord;$('#checkB').onclick=check;$('#clearB').onclick=clearWord;
+$('#meBtn').onclick=signOut;
+$('#whoList').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)choose(b.dataset.pl)});
+$('#pinGo').onclick=pinGo;$('#pinCancel').onclick=()=>{$('#pinBox').hidden=true;pending=null};
+$('#pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')pinGo()});
+$('#styleBtn').onclick=()=>{styleUI();$('#styleOv').hidden=false};
+$('#styleDone').onclick=()=>{$('#styleOv').hidden=true;save();paint()};
+$('#styleOv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=P().style;
+ if(b.dataset.th)s.theme=b.dataset.th;else if(b.dataset.fo)s.font=b.dataset.fo;else if(b.dataset.sz)s.size=b.dataset.sz;else return;applyStyle();styleUI()});
+$('#optKb').onchange=e=>{P().style.kb=e.target.checked;applyStyle()};
+$('#optSnd').onchange=e=>{P().style.sound=e.target.checked};
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#mNew').onclick=()=>{$('#doneOv').hidden=true;newPuzzle()};
+$('#mBook').onclick=()=>{$('#doneOv').hidden=true;newPuzzle();show('book')};
+$('#bookQ').oninput=book;
+$('#bookF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){bookF=b.dataset.f;book()}});
+$('#cards').addEventListener('click',e=>{const t=e.target.closest('[data-tog]');if(t){const w=t.dataset.tog,p=P(),r=p.words[w]||p.starred[w]||ALL.get(w)||{};toggleStar(w,{c:r.c,s:r.s,lv:r.lv,star:r.star});book();return}const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+$('#famTable').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.name!==undefined){const v=t.value.trim();if(!v)return;store.players[+t.dataset.name].name=v;adminSave()}
+ if(t.dataset.lv!==undefined){store.players[+t.dataset.lv].level=t.value;adminSave()}});
+$('#famTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.reset??b.dataset.del);
+ if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again';return}
+ const p=store.players[i];if(!p)return;
+ if(b.dataset.reset!==undefined){stat('Saving…');flush().then(()=>api('resetPlayer',SESSION,p.id)).then(r=>{applyPayload(r);parentRender();header();stat('Saved ✓')}).catch(onErr)}
+ else{store.players.splice(i,1);store.cur=store.players.findIndex(q=>q.kind==='adult');adminSave()}});
+$('#addKid').onclick=()=>{const n=$('#newName').value.trim();if(!n)return;store.players.push(norm({id:'new'+Date.now(),name:n,kind:'kid',level:$('#newLv').value,isNew:true}));$('#newName').value='';adminSave().then(()=>{$('#pwMsg').textContent=`Now set a password for ${n} below.`})};
+$('#saveCustom').onclick=()=>{store.custom=$('#custom').value;adminSave()};
+$('#pwRows').addEventListener('click',e=>{const b=e.target.closest('[data-setpw]');if(!b)return;const id=b.dataset.setpw,inp=document.querySelector(`[data-pwin="${CSS.escape(id)}"]`),pw=inp.value.trim(),nm=(store.players.find(p=>p.id===id)||{}).name;
+ if(pw.length<3){$('#pwMsg').textContent='Use at least 3 characters.';return}$('#pwMsg').textContent='Saving…';
+ api('setPassword',SESSION,id,pw).then(()=>{inp.value='';$('#pwMsg').textContent=`Password set for ${nm}.`}).catch(e=>{$('#pwMsg').textContent=errText(e)})});
+$('#setMaster').onclick=()=>{const a=$('#masterPw').value,b2=$('#masterPw2').value;if(a.length<4){$('#pwMsg').textContent='Use at least 4 characters for the master password.';return}if(a!==b2){$('#pwMsg').textContent='The two master passwords do not match.';return}
+ $('#pwMsg').textContent='Saving…';api('setPassword',SESSION,'MASTER',a).then(()=>{$('#masterPw').value='';$('#masterPw2').value='';$('#pwMsg').textContent='Master password changed.'}).catch(e=>{$('#pwMsg').textContent=errText(e)})};
+$('#dlBackup').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupCode()],{type:'text/plain'}));a.download='word-quest-backup-'+dayKey(new Date())+'.txt';document.body.appendChild(a);a.click();a.remove();$('#bkMsg').textContent='Backup file saved to Downloads.'}catch(e){$('#bkMsg').textContent='Download blocked here; use Copy instead.'}};
+$('#cpBackup').onclick=async()=>{const code=backupCode();try{await navigator.clipboard.writeText(code);$('#bkMsg').textContent='Copied! Paste it somewhere safe.'}catch(e){$('#restoreBox').value=code;$('#restoreBox').select();$('#bkMsg').textContent='Select-all and copy the code from the box.'}};
+$('#restoreFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#restoreBox').value=r.result;$('#bkMsg').textContent='File loaded. Press Restore.'};r.readAsText(f)};
+$('#restoreBtn').onclick=e=>{const b=e.target;if(!$('#restoreBox').value.trim())return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to replace progress';return}b.dataset.armed='';b.textContent='Restore';restore($('#restoreBox').value)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+addEventListener('keydown',ev=>{
+ if(!G||$('#v-play').hidden||!$('#whoOv').hidden||!$('#styleOv').hidden||!$('#doneOv').hidden)return;const t=ev.target;
+ if(t.matches&&t.matches('input,textarea,select'))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;const k=ev.key;
+ if(/^[a-z]$/i.test(k)){type(k.toUpperCase());ev.preventDefault()}
+ else if(k==='Backspace'){back();ev.preventDefault()}
+ else if(k==='Enter'||k==='Tab'){nextEnt(ev.shiftKey?-1:1);ev.preventDefault()}
+ else if(k===' '){if(entAt(G.sel,1-G.dir)){G.dir=1-G.dir;paint()}ev.preventDefault()}
+ else if(k.startsWith('Arrow')){move(k);ev.preventDefault()}});
+
+whoUI();
+}
+
+</script>
+</body>
+</html>
